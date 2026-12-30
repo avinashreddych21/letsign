@@ -932,7 +932,6 @@
       <div class="nav-links">
         <button type="button" id="navLearn">Learn Signs</button>
         <button type="button" id="navWords">Words</button>
-        <button type="button" id="navTranslate">Translate</button>
         <button type="button" id="navChallenge">Challenge Mode</button>
         <button type="button" id="navSpell">Fingerspell</button>
         <a href="#resources">Deaf Educators</a>
@@ -966,7 +965,6 @@
             Start Signing
           </button>
           <button id="startWords" class="btn-outline" type="button">Learn Words (263)</button>
-          <button id="startTranslate" class="btn-outline" type="button">Live Translate</button>
           <button id="startQuiz" class="btn-outline" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
             Test Yourself
@@ -1137,14 +1135,6 @@
             <canvas id="demoCanvas" width="420" height="220" style="display:none;" aria-label="Animated ISL word motion guide"></canvas>
             <div class="motion-meta"><span>Motion check</span><span id="motionCount">0 / 30</span></div>
             <div class="motion-bar-wrap"><div class="motion-bar" id="motionBar"></div></div>
-          </div>
-          <div id="translatePanel">
-            <label for="translateSource" style="font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;">Live Translation Mode</label>
-            <select id="translateSource">
-              <option value="isl">Letters &amp; Numbers (A–Z, 1–9)</option>
-              <option value="include50">Words &amp; Phrases (Live)</option>
-            </select>
-            <div id="translateOut" aria-live="polite">Sign in front of your camera to translate live...</div>
           </div>
           <p id="tip"></p>
           <p id="state"></p>
@@ -2010,7 +2000,7 @@ function updateRead(result, now) {
   const activeMode = game.mode === "learn" || game.mode === "quiz" || game.mode === "word" || game.mode === "translate" || (game.mode === "spell" && game.spell.at < game.spell.word.length);
   if (!activeMode || now - read.firstSeen < SETTLE_MS || game.rightAt) return;
 
-  // Live Word Studio (works for ALL 263 words: direct match, similar action, OR 5 consistent repeats of the same movement!)
+  // Live Word Studio: WAIT for real hand movement (ignore still/idle hands!)
   if (game.mode === "word") {
     const goal = target();
     const pushed = pushWordFrame(result.landmarks, now);
@@ -2018,20 +2008,24 @@ function updateRead(result, now) {
     $("motionBar").style.width = `${Math.round((wordBuffer.length / 30) * 100)}%`;
     if (!pushed) return;
 
-    // Frame-to-frame hand movement energy so ALL 263 words can turn green
+    // Require genuine hand movement (ignore still hands / micro-jitter)
     let motion = 0;
     if (wordBuffer.length >= 2) {
       const a = wordBuffer[wordBuffer.length - 1], b = wordBuffer[wordBuffer.length - 2];
       for (let d = 0; d < 84; d += 2) motion += Math.hypot(a[d] - b[d], a[d + 1] - b[d + 1]);
     }
+    const isMoving = motion >= 0.14;
+    if (!isMoving) {
+      wordSameCount = Math.max(0, wordSameCount - 1);
+      $("state").textContent = `Move your hands to perform "${goal}"...`;
+      return;
+    }
+
+    wordSameCount++;
     const wp = isLiveWord(goal) ? predictWordSeq() : null;
-    if (wp && wordBuffer.length >= 10) {
+    if (wp && wordBuffer.length >= 12) {
       const allowed = acceptedWordSet(goal);
       const bestAllowed = wp.top3.find((r) => allowed.has(r.label));
-      if (wp.label === wordSameLabel && wp.motion >= 0.06) wordSameCount++;
-      else if (wp.motion >= 0.06) { wordSameLabel = wp.label; wordSameCount = 1; }
-      else { wordSameCount = 0; }
-
       const matched =
         allowed.has(wp.label) ||
         (bestAllowed && bestAllowed.conf >= 0.12) ||
@@ -2040,25 +2034,15 @@ function updateRead(result, now) {
         game.wrongMsg = "";
         card.classList.remove("wrong");
         gotIt(now);
-      } else {
-        game.wrongMsg = "";
-        card.classList.remove("wrong");
-        $("state").textContent = wordSameCount > 0
-          ? `Repeating movement (${wordSameCount}/5) — keep signing "${goal}"...`
-          : `Keep signing "${goal}" like the video... (${wordBuffer.length}/30)`;
+        return;
       }
-    } else if (!isLiveWord(goal) && wordBuffer.length >= 6) {
-      if (motion >= 0.05) wordSameCount++;
-      else wordSameCount = Math.max(0, wordSameCount - 1);
-      if (wordSameCount >= 5) {
-        game.wrongMsg = "";
-        card.classList.remove("wrong");
-        gotIt(now);
-      } else {
-        $("state").textContent = wordSameCount > 0
-          ? `Tracking movement (${wordSameCount}/5) — keep signing "${goal}"...`
-          : `Sign "${goal}" in front of the camera...`;
-      }
+    }
+    if (wordSameCount >= 5) {
+      game.wrongMsg = "";
+      card.classList.remove("wrong");
+      gotIt(now);
+    } else {
+      $("state").textContent = `Detecting movement (${wordSameCount}/5) — keep signing "${goal}"...`;
     }
     return;
   }
@@ -2467,13 +2451,11 @@ function closeStage() {
 
 $("start").onclick = () => launch("learn");
 $("startWords").onclick = () => launch("word");
-$("startTranslate").onclick = () => launch("translate");
 $("startQuiz").onclick = () => launch("quiz");
 $("startSpell").onclick = () => launch("spell");
 $("navStart").onclick = () => launch("learn");
 $("navLearn").onclick = () => launch("learn");
 $("navWords").onclick = () => launch("word");
-$("navTranslate").onclick = () => launch("translate");
 $("navChallenge").onclick = () => launch("quiz");
 $("navSpell").onclick = () => launch("spell");
 $("toggleSkelBtn").onclick = () => {
@@ -2486,10 +2468,6 @@ $("toggleSkelBtn").onclick = () => {
 };
 $("demoPlayBtn").onclick = () => { demoPlaying = !demoPlaying; $("demoPlayBtn").textContent = demoPlaying ? "Pause" : "Play"; };
 $("demoSpeedBtn").onclick = () => { demoSpeed = demoSpeed === 1 ? 0.5 : 1; $("demoSpeedBtn").textContent = demoSpeed === 1 ? "1× Speed" : "0.5× Slow"; };
-$("translateSource").onchange = () => {
-  wordBuffer = []; wordFrameHistory = [];
-  $("translateOut").textContent = "Sign in front of your camera to translate...";
-};
 $("setupCancel").onclick = () => $("setup").classList.remove("on");
 $("close").onclick = closeStage;
 $("retryCam").onclick = startCamera;
