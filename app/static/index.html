@@ -1113,6 +1113,10 @@
             <img id="pic" src="/static/illustrations/A.webp" alt="ISL hand sign for A">
           </div>
           <div id="wordDemoWrap">
+            <div style="display:flex;gap:6px;">
+              <input id="wordQuickSearch" type="search" placeholder="Search any of 263 words (e.g. Hello, Car, Bank)..." style="flex:1;padding:9px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg-card);color:var(--ink);font-size:13.5px;">
+              <button type="button" id="wordQuickGo" class="mini-btn blue" style="padding:9px 12px;border-radius:9px;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;">Go</button>
+            </div>
             <div style="display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;border:1.5px solid var(--blue-line);background:var(--blue-soft);">
               <strong style="font-size:13.5px;color:var(--ink);">Reference Video Demonstration</strong>
               <p style="font-size:12.5px;color:var(--ink-soft);line-height:1.45;">Watch a real Deaf/ISL signer demonstrate this exact word before practicing in front of your camera:</p>
@@ -1588,6 +1592,23 @@ function buildWordChips() {
   const wc = $("wordDoneCount"); if (wc) wc.textContent = String(learnedWords.size);
 }
 if ($("wordFilterInput")) $("wordFilterInput").addEventListener("input", buildWordChips);
+function jumpToSearchedWord() {
+  const q = ($("wordQuickSearch")?.value || "").trim().toLowerCase();
+  if (!q) return;
+  if ($("wordFilterInput")) { $("wordFilterInput").value = q; buildWordChips(); }
+  const list = allWordLabels.length ? allWordLabels : (wordModel?.labels || []);
+  const exact = list.findIndex((w) => w.toLowerCase() === q);
+  const partial = exact >= 0 ? exact : list.findIndex((w) => w.toLowerCase().includes(q));
+  if (partial >= 0) goWord(partial);
+  else $("state").textContent = `"${q}" not in 263 words — click Watch Real Video or ISLRTC Dictionary.`;
+}
+if ($("wordQuickGo")) $("wordQuickGo").onclick = jumpToSearchedWord;
+if ($("wordQuickSearch")) {
+  $("wordQuickSearch").addEventListener("input", () => {
+    if ($("wordFilterInput")) { $("wordFilterInput").value = $("wordQuickSearch").value; buildWordChips(); }
+  });
+  $("wordQuickSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); jumpToSearchedWord(); } });
+}
 
 function button(label, onClick, isMain = false, disabled = false) {
   const b = document.createElement("button");
