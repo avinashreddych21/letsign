@@ -47,12 +47,12 @@ footer b{color:#BFF747}
 <p>Copy the sign. Green means correct.</p>
 <div class="row" style="justify-content:center">
 <button class="btn" onclick="prevFlash()">← Prev</button>
-<button class="btn btn2" onclick="markFlash(true)">✓ Correct</button>
-<button class="btn btn2" onclick="markFlash(false)">✗ Wrong</button>
+
+
 <button class="btn" onclick="nextFlash()">Next →</button></div></div></section>
 </div>
 <section class="card" style="margin-top:20px"><h2>🇮🇳 Indian Signs — Instructions</h2>
-<p class="sub">Prathi sign pakkana photo + ela cheyalo instruction.</p>
+<p class="sub">Click any letter or number to learn it. Green means you signed it correctly.</p>
 <div id="signGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px"></div></section>
 <footer><b>ZynSign</b><span>ISL · ASL Flashcards · X-Ray Scan</span><span>Made for learning sign language</span></footer>
 </main></div>
@@ -100,9 +100,9 @@ document.getElementById("record").onclick=async()=>{
  statusEl.textContent="Detected ✓"};
 const SIGNS="ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789".split("");
 document.getElementById("signGrid").innerHTML=SIGNS.map(x=>
-`<div style="border:1px solid #E5E7EB;border-radius:18px;padding:12px;text-align:center">
+`<button id="box-${x}" onclick="goFlash('${x}')" style="border:1px solid #E5E7EB;border-radius:18px;padding:12px;text-align:center;background:#fff;cursor:pointer">
 <img src="/static/signs/${x}.webp" style="width:100%;border-radius:14px" onerror="this.style.display='none'">
-<b style="font-size:22px">${x}</b><p style="color:#64748B;font-size:13px">Hold both hands like the photo for 2–5 seconds.</p></div>`).join("");
+<b style="font-size:22px">${x}</b><p style="color:#64748B;font-size:13px">Hold both hands like the photo for 2–5 seconds.</p></button>`).join("");
 const FLASH="ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789".split("");let fi=0;
 function showFlash(){const x=FLASH[fi];
  document.getElementById("flashLetter").textContent=x;
@@ -148,4 +148,7 @@ function detectLetter(r){
   if(label===FLASH[fi])markFlash(true);
  }
 }
+function goFlash(x){fi=FLASH.indexOf(x);showFlash();window.scrollTo({top:0,behavior:"smooth"})}
+const _mark=markFlash;
+markFlash=function(ok){_mark(ok);const b=document.getElementById("box-"+FLASH[fi]);if(b&&ok)b.style.background="#BBF7D0"};
 </script></body></html>
