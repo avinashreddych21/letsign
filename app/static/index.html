@@ -1064,9 +1064,9 @@ function startSpell(word) { game.mode = "spell"; game.spell = { word, at: 0 }; r
 function nextSpell() { game.spell.at++; reset(); if (game.spell.at >= game.spell.word.length) game.rightAt = performance.now(); render(); }
 
 function isShaking(now) {
-  const run = read.trail.filter((q) => now - q.t < 1800);
-  if (run.length < 5) return false;
-  const palm = run.reduce((sum, q) => sum + q.size, 0) / run.length, need = palm * 0.12;
+  const run = read.trail.filter((q) => now - q.t < 1600);
+  if (run.length < 8) return false;
+  const palm = run.reduce((sum, q) => sum + q.size, 0) / run.length, need = palm * 0.16;
   let turns = 0, dir = 0, ext = run[0].tips[4][0];
   for (const q of run) {
     const x = q.tips[4][0];
@@ -1074,7 +1074,7 @@ function isShaking(now) {
     else if ((x - ext) * dir > 0) ext = x;
     else if ((ext - x) * dir > need) { turns++; dir = -dir; ext = x; }
   }
-  return turns >= 1;
+  return turns >= 2;
 }
 
 function reset() {
@@ -1105,9 +1105,11 @@ function gotIt(now) {
   }, 950);
 }
 
-// ---------- reading the hands (fast, effortless ISL recognition) ----------
+// ---------- reading the hands (balanced accuracy: prevent false positives) ----------
 const read = { hand: null, hands: [], history: [], shown: null, hold: null, trail: [], firstSeen: 0 };
-const HOLD_MS = 260, SETTLE_MS = 220;
+const HOLD_MS = 550, SETTLE_MS = 380;
+// ISL letters that are strongly two-handed in the training dataset (>=72% two-hand samples)
+const TWO_HAND_REQUIRED = new Set(["A", "D", "E", "F", "G", "K", "M", "N", "P", "T", "X"]);
 
 function pickHands(result) {
   const marks = result.landmarks || [], worlds = result.worldLandmarks || [];
@@ -1162,39 +1164,50 @@ function updateRead(result, now) {
   if (!activeMode || now - read.firstSeen < SETTLE_MS || game.rightAt) return;
 
   const goal = target();
+  const handCount = result.landmarks?.length || 0;
+
+  // Guard: strictly two-handed ISL letters must have both hands visible (prevents false greens)
+  if (TWO_HAND_REQUIRED.has(goal) && handCount < 2) {
+    read.history = [];
+    read.shown = null;
+    read.hold = null;
+    if (game.mode !== "quiz") $("state").textContent = `Show both hands for ${goal}.`;
+    return;
+  }
+
   let still = "?";
   let liveConf = 0;
-  if (islModel && result.landmarks?.length) {
+  if (islModel && handCount > 0) {
     const pred = islPredict(result.landmarks);
     if (pred) {
       liveConf = pred.conf;
-      const goalIdx = islModel.labels.indexOf(goal);
-      const goalProb = goalIdx >= 0 ? pred.probs[goalIdx] : 0;
-      let rank = 1;
-      if (goalIdx >= 0) {
-        for (let i = 0; i < pred.probs.length; i++) if (pred.probs[i] > goalProb) rank++;
+      // Find runner-up probability so ambiguous/in-between poses never falsely pass
+      let secondConf = 0;
+      for (let i = 0; i < pred.probs.length; i++) {
+        if (islModel.labels[i] !== pred.label && pred.probs[i] > secondConf) secondConf = pred.probs[i];
       }
-      if (goal !== "10" && ((pred.label === goal && pred.conf >= 0.22) || goalProb >= 0.24 || (rank <= 3 && goalProb >= 0.14))) {
+      const margin = pred.conf - secondConf;
+      if (goal !== "10" && pred.label === goal && pred.conf >= 0.62 && margin >= 0.22) {
         still = goal;
-        liveConf = Math.max(pred.conf, goalProb);
-      } else if (pred.conf >= 0.28) {
+      } else if (pred.conf >= 0.50) {
         still = pred.label;
       }
     }
   }
 
   read.history.push(still);
-  if (read.history.length > 4) read.history.shift();
+  if (read.history.length > 6) read.history.shift();
   const counts = {};
   for (const l of read.history) counts[l] = (counts[l] || 0) + 1;
   const [letter, votes] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-  if (votes >= 2) read.shown = { letter, conf: liveConf };
+  if (votes >= 4) read.shown = { letter, conf: liveConf };
+  else read.shown = null;
 
   if (!game.rightAt && read.shown?.letter && game.mode !== "quiz") {
     const pct = liveConf ? ` (${Math.round(liveConf * 100)}%)` : "";
     $("state").textContent = read.shown.letter === goal
-      ? `Detected: ${read.shown.letter}${pct} — nice!`
-      : `Detected: ${read.shown.letter}${pct} — try signing ${goal}`;
+      ? `Detected: ${read.shown.letter}${pct} — hold still!`
+      : `Detected: ${read.shown.letter}${pct} — keep trying ${goal}`;
   }
 
   if (goal === "10") {
@@ -1202,8 +1215,8 @@ function updateRead(result, now) {
     return;
   }
 
-  const recent = read.trail.slice(-3);
-  const isMoving = recent.length === 3 && distance(recent[0].tips.c, recent[2].tips.c) / ((recent[2].t - recent[0].t) / 1000 || 1) > size * 2.8;
+  const recent = read.trail.slice(-4);
+  const isMoving = recent.length === 4 && distance(recent[0].tips.c, recent[3].tips.c) / ((recent[3].t - recent[0].t) / 1000 || 1) > size * 1.6;
   if (read.shown?.letter !== goal) { read.hold = null; return; }
   if (!read.hold || isMoving) read.hold = { since: now };
   else if (now - read.hold.since >= HOLD_MS) gotIt(now);
