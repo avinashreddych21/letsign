@@ -1,13 +1,14 @@
 """ZynSign iSign Sentence Translation Inference Server.
 
-Deploy on Hugging Face Spaces (or any GPU/CPU FastAPI host) with:
-  - isign_model.pt
-  - isign_vocab.json
+Matches the trained checkpoint from isign_outputs.zip:
+  - isign_model.pt   (26.5 MB, 3-layer Transformer, d_model=256, vocab=2002)
+  - isign_vocab.json (30.6 KB, flat {word: id} dictionary)
 
 Run locally:
   uvicorn isign_server:app --host 0.0.0.0 --port 7860
+Deploy on Hugging Face Spaces with this file + isign_model.pt + isign_vocab.json.
 """
-import json, math
+import json
 from pathlib import Path
 from typing import List
 import numpy as np
@@ -23,31 +24,13 @@ MODEL_PATH = BASE / "isign_model.pt"
 VOCAB_PATH = BASE / "isign_vocab.json"
 
 
-class PositionalEncoding(nn.Module):
-    def __init__(self, d_model: int, max_len: int = 256):
-        super().__init__()
-        pe = torch.zeros(max_len, d_model)
-        pos = torch.arange(0, max_len).unsqueeze(1).float()
-        div = torch.exp(torch.arange(0, d_model, 2).float() * (-math.log(10000.0) / d_model))
-        pe[:, 0::2] = torch.sin(pos * div)
-        pe[:, 1::2] = torch.cos(pos * div)
-        self.register_buffer("pe", pe.unsqueeze(0))
-
-    def forward(self, x):
-        return x + self.pe[:, : x.size(1)]
-
-
 class ISignTransformer(nn.Module):
-    def __init__(self, vocab_size: int, in_dim: int = 150, d_model: int = 256, nhead: int = 4, num_layers: int = 3):
+    def __init__(self, vocab: int, d_model: int = 256, nhead: int = 4, num_layers: int = 3, in_dim: int = 150, max_frames: int = 96, max_text: int = 24):
         super().__init__()
-        self.pose_proj = nn.Sequential(
-            nn.Linear(in_dim, d_model),
-            nn.LayerNorm(d_model),
-            nn.GELU(),
-            nn.Dropout(0.1),
-        )
-        self.pos_enc = PositionalEncoding(d_model, max_len=256)
-        self.tok_emb = nn.Embedding(vocab_size, d_model, padding_idx=PAD)
+        self.pos = nn.Parameter(torch.zeros(1, max_frames, d_model))
+        self.tpos = nn.Parameter(torch.zeros(1, max_text, d_model))
+        self.inp = nn.Linear(in_dim, d_model)
+        self.emb = nn.Embedding(vocab, d_model, padding_idx=PAD)
         self.tf = nn.Transformer(
             d_model=d_model,
             nhead=nhead,
@@ -57,44 +40,41 @@ class ISignTransformer(nn.Module):
             dropout=0.15,
             batch_first=True,
         )
-        self.head = nn.Linear(d_model, vocab_size)
+        self.fc = nn.Linear(d_model, vocab)
+        self.max_text = max_text
 
     @torch.no_grad()
-    def greedy_decode(self, pose: torch.Tensor, max_len: int = 24) -> torch.Tensor:
+    def greedy_decode(self, pose: torch.Tensor) -> List[int]:
         self.eval()
-        mem = self.tf.encoder(self.pos_enc(self.pose_proj(pose)))
+        src = self.inp(pose) + self.pos[:, : pose.size(1)]
+        mem = self.tf.encoder(src)
         ys = torch.full((pose.size(0), 1), BOS, dtype=torch.long, device=pose.device)
-        for _ in range(max_len - 1):
-            tgt = self.pos_enc(self.tok_emb(ys))
-            L = tgt.size(1)
+        for _ in range(self.max_text - 1):
+            L = ys.size(1)
+            tgt = self.emb(ys) + self.tpos[:, :L]
             causal = torch.triu(torch.ones(L, L, device=tgt.device, dtype=torch.bool), diagonal=1)
             out = self.tf.decoder(tgt, mem, tgt_mask=causal)
-            nxt = self.head(out[:, -1]).argmax(dim=-1, keepdim=True)
+            nxt = self.fc(out[:, -1]).argmax(dim=-1, keepdim=True)
             ys = torch.cat([ys, nxt], dim=1)
             if (nxt == EOS).all():
                 break
-        return ys
+        return ys[0].tolist()
 
 
 def normalize_sequence(seq: np.ndarray, max_frames: int = 96, dim: int = 150) -> np.ndarray:
     seq = np.asarray(seq, dtype=np.float32)
     if seq.ndim != 2 or seq.shape[0] == 0:
         return np.zeros((max_frames, dim), dtype=np.float32)
-    if seq.shape[1] >= dim:
-        seq = seq[:, :dim]
-    else:
-        seq = np.pad(seq, ((0, 0), (0, dim - seq.shape[1])))
+    seq = seq[:, :dim] if seq.shape[1] >= dim else np.pad(seq, ((0, 0), (0, dim - seq.shape[1])))
     if seq.shape[0] != max_frames:
-        idx = np.linspace(0, seq.shape[0] - 1, max_frames).astype(np.int64)
-        seq = seq[idx]
+        seq = seq[np.linspace(0, seq.shape[0] - 1, max_frames).astype(np.int64)]
     out = np.zeros_like(seq)
     for t in range(max_frames):
-        row = seq[t]
-        ls_x, ls_y, rs_x, rs_y = row[22], row[23], row[24], row[25]
-        cx, cy = (ls_x + rs_x) * 0.5, (ls_y + rs_y) * 0.5
-        scale = max(float(np.hypot(ls_x - rs_x, ls_y - rs_y)), 1e-3)
-        out[t, 0::2] = np.clip((row[0::2] - cx) / scale, -4.0, 4.0)
-        out[t, 1::2] = np.clip((row[1::2] - cy) / scale, -4.0, 4.0)
+        r = seq[t]
+        cx, cy = (r[22] + r[24]) * 0.5, (r[23] + r[25]) * 0.5
+        sc = max(float(np.hypot(r[22] - r[24], r[23] - r[25])), 1e-3)
+        out[t, 0::2] = np.clip((r[0::2] - cx) / sc, -4.0, 4.0)
+        out[t, 1::2] = np.clip((r[1::2] - cy) / sc, -4.0, 4.0)
     return out
 
 
@@ -103,12 +83,7 @@ class TranslateRequest(BaseModel):
 
 
 app = FastAPI(title="ZynSign iSign Translator", version="1.0.0")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 _model = None
 _itos = None
@@ -119,21 +94,24 @@ def _load():
     if _model is not None:
         return
     if not MODEL_PATH.exists() or not VOCAB_PATH.exists():
-        raise HTTPException(
-            status_code=503,
-            detail="Missing isign_model.pt or isign_vocab.json. Train via train_isign_colab.ipynb first.",
-        )
-    _itos = json.loads(VOCAB_PATH.read_text())["itos"]
-    ckpt = torch.load(MODEL_PATH, map_location="cpu")
-    _model = ISignTransformer(**ckpt["config"])
-    _model.load_state_dict(ckpt["state_dict"])
+        raise HTTPException(status_code=503, detail="Missing isign_model.pt or isign_vocab.json.")
+    raw_vocab = json.loads(VOCAB_PATH.read_text())
+    if isinstance(raw_vocab, dict) and "itos" in raw_vocab:
+        _itos = raw_vocab["itos"]
+    else:
+        _itos = [""] * (max(raw_vocab.values()) + 1)
+        for word, idx in raw_vocab.items():
+            _itos[idx] = word
+    ckpt = torch.load(MODEL_PATH, map_location="cpu", weights_only=False)
+    cfg = ckpt.get("config", {})
+    _model = ISignTransformer(vocab=cfg.get("vocab", len(_itos)), d_model=cfg.get("d_model", 256))
+    _model.load_state_dict(ckpt["state_dict"], strict=True)
     _model.eval()
 
 
 @app.get("/health")
 def health():
-    ready = MODEL_PATH.exists() and VOCAB_PATH.exists()
-    return {"status": "ok", "model_ready": ready}
+    return {"status": "ok", "model_ready": MODEL_PATH.exists() and VOCAB_PATH.exists()}
 
 
 @app.post("/translate")
@@ -142,13 +120,6 @@ def translate(req: TranslateRequest):
     if len(req.frames) < 4:
         raise HTTPException(status_code=400, detail="Send at least 4 landmark frames.")
     norm = normalize_sequence(np.array(req.frames, dtype=np.float32))
-    ids = _model.greedy_decode(torch.from_numpy(norm).unsqueeze(0))[0].tolist()
-    words = []
-    for i in ids:
-        if i == EOS:
-            break
-        if i in (PAD, BOS):
-            continue
-        words.append(_itos[i] if i < len(_itos) else "")
-    sentence = " ".join(w for w in words if w).strip()
-    return {"sentence": sentence}
+    ids = _model.greedy_decode(torch.from_numpy(norm).unsqueeze(0))
+    words = [_itos[i] for i in ids if i not in (PAD, BOS, EOS) and i < len(_itos)]
+    return {"sentence": " ".join(w for w in words if w).strip()}
