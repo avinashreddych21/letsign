@@ -56,6 +56,10 @@ small{letter-spacing:2px;font-weight:700}.muted{color:#94A3B8}
 <div class="tile">💬<br><b>Daily</b><br><span class="muted">Hello · Thanks · Water</span></div>
 <div class="tile">🎙️<br><b>Voice</b><br><span class="muted">Speak aloud</span></div>
 <div class="tile">📝<br><b>Notes</b><br><span class="muted">AI summary</span></div></div>
+<section class="card cam" style="margin-top:18px">
+<small style="color:#7DD3FC">SIGNS YOU CAN SHOW</small>
+<p class="muted">Hold one sign steady inside the camera frame. The letter appears when capture is stable.</p>
+<div class="tiles" id="signs"></div></section>
 <nav class="nav"><span>🏠 Home</span><span style="color:#C4B5FD"><b>📷 Translate</b></span><span>🤝 Meeting</span><span>📚 Learn</span><span>👤 Profile</span></nav>
 </div>
 <script>
@@ -121,9 +125,13 @@ $("start").onclick=async()=>{
     if(r.multiHandLandmarks&&r.multiHandLandmarks.length){
       const lm=r.multiHandLandmarks[0];
       ctx.drawImage(r.image,0,0,640,480);
+      ctx.strokeStyle="#F59E0B";ctx.lineWidth=4;ctx.setLineDash([14,10]);
+      ctx.strokeRect(120,40,400,400);ctx.setLineDash([]);
+      ctx.fillStyle="#FDE68A";ctx.font="bold 18px Space Grotesk";
+      ctx.fillText("Keep both hands inside the box",150,30);
       r.multiHandLandmarks.forEach(h=>draw(h,true));
       const [w,c]=classify(lm);addWord(w,c);
-      $("status").textContent="Hand detected · hold the sign steady.";
+      $("status").textContent="Capturing… hold steady "+Math.min(100,Math.round(stable/12*100))+"%";
     }else{$("status").textContent="No hand seen — show your hands to the camera."}
   });
   const cam=new Camera($("video"),{onFrame:async()=>{await hands.send({image:$("video")})},width:640,height:480});
@@ -136,5 +144,8 @@ $("speak").onclick=()=>{const t=$("sentence").textContent;
   if(t&&t!=="—")speechSynthesis.speak(new SpeechSynthesisUtterance(t))};
 $("clear").onclick=()=>{words=[];last="";stable=0;$("sentence").textContent="—";
   $("conf").textContent="Waiting…";$("summary").textContent="Session not started yet"};
+const SIGN_LABELS=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ",..."123456789"];
+$("signs").innerHTML=SIGN_LABELS.map(l=>
+ `<div class="tile"><div style="font-family:Unbounded;font-size:24px">${l}</div><span class="muted">ISL ${isNaN(l)?"letter":"number"}</span></div>`).join("");
 $("copy").onclick=()=>navigator.clipboard.writeText($("sentence").textContent);
 </script></body></html>
