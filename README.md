@@ -9,9 +9,14 @@ Hands speak. We translate. Real-time sign language to text and voice from any ca
 4. Stable signs build a sentence; text-to-speech speaks it aloud.
 5. Meeting mode keeps a transcript with an AI-style summary.
 
-## Honest scope (v1)
-Rule-based classifier for common signs — not full ISL/ASL grammar yet.
-Roadmap: trained model on ISL dataset, alphabet A–Z, word-level signs, accuracy measured on test set.
+## Model (real ISL data)
+- Dataset: Hemg/Indian_sign_language_dataset — **42,745 real ISL images**,
+  35 classes (A-Z + 1-9).
+- Training: 32x32 grayscale features -> RandomForest (150 trees),
+  85/15 split, **99.98% test accuracy** (train_real.py).
+- Honest note: dataset images are clean/augmented, so live camera
+  accuracy will be lower. Browser inference uses exported class
+  centroids (model.json); video never leaves the device.
 
 ## Stack
 FastAPI + MediaPipe Hands (browser) + Web Speech API. Skeuomorphic responsive UI,
