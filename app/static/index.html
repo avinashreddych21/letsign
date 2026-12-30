@@ -43,7 +43,7 @@ footer b{color:#BFF747}
 <section class="card"><h2>🃏 Learn One by One</h2>
 <div id="flash" style="text-align:center;padding:20px;border-radius:22px;background:#F8FAFC">
 <div id="flashLetter" style="font-size:64px;font-weight:900">A</div>
-<img id="flashImg" src="/static/signs/A.webp" style="height:220px">
+<img id="flashImg" src="/static/illustrations/A.webp" onerror="this.src='/static/signs/A.webp'" style="height:220px">
 <p>Copy the sign. Green means correct.</p>
 <div class="row" style="justify-content:center">
 <button class="btn" onclick="prevFlash()">← Prev</button>
@@ -113,7 +113,7 @@ function prevFlash(){fi=(fi-1+FLASH.length)%FLASH.length;showFlash()}
 function markFlash(ok){document.getElementById("flash").style.background=ok?"#BBF7D0":"#FECACA";
  if(ok)setTimeout(nextFlash,700)}
 const hands=new Hands({locateFile:f=>"https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+f});
-hands.setOptions({maxNumHands:2,minDetectionConfidence:.6,minTrackingConfidence:.6});
+hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.6});
 const CONN=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 hands.onResults(r=>{const c=document.getElementById("overlay"),ctx=c.getContext("2d");
  c.width=video.videoWidth||960;c.height=video.videoHeight||600;
