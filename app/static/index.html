@@ -1113,14 +1113,23 @@
             <img id="pic" src="/static/illustrations/A.webp" alt="ISL hand sign for A">
           </div>
           <div id="wordDemoWrap">
-            <canvas id="demoCanvas" width="420" height="220" aria-label="Animated ISL word motion reference"></canvas>
-            <div class="demo-controls">
-              <div style="display:flex;gap:6px;">
-                <button type="button" id="demoPlayBtn">Pause</button>
-                <button type="button" id="demoSpeedBtn">1× Speed</button>
+            <div style="display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;border:1.5px solid var(--blue-line);background:var(--blue-soft);">
+              <strong style="font-size:13.5px;color:var(--ink);">Reference Video Demonstration</strong>
+              <p style="font-size:12.5px;color:var(--ink-soft);line-height:1.45;">Watch a real Deaf/ISL signer demonstrate this exact word before practicing in front of your camera:</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;">
+                <a id="demoYtLink" class="btn-primary" style="padding:10px 14px;font-size:13px;" href="http://www.islrtc.nic.in" target="_blank" rel="noopener">▶ Watch Real Video</a>
+                <a class="btn-outline" style="padding:10px 14px;font-size:13px;" href="http://www.islrtc.nic.in" target="_blank" rel="noopener">ISLRTC Dictionary →</a>
+                <a class="btn-outline" style="padding:10px 14px;font-size:13px;" href="https://zenodo.org/record/6026560" target="_blank" rel="noopener">INCLUDE Dataset →</a>
               </div>
-              <a id="demoYtLink" href="http://www.islrtc.nic.in" target="_blank" rel="noopener">▶ Video Demo</a>
             </div>
+            <div class="demo-controls">
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button type="button" id="toggleSkelBtn">Show Motion Guide</button>
+                <button type="button" id="demoPlayBtn" style="display:none;">Pause</button>
+                <button type="button" id="demoSpeedBtn" style="display:none;">1× Speed</button>
+              </div>
+            </div>
+            <canvas id="demoCanvas" width="420" height="220" style="display:none;" aria-label="Animated ISL word motion guide"></canvas>
             <div class="motion-meta"><span>Motion check</span><span id="motionCount">0 / 30</span></div>
             <div class="motion-bar-wrap"><div class="motion-bar" id="motionBar"></div></div>
           </div>
@@ -2095,7 +2104,7 @@ function draw(now) {
 
 function drawWordDemo(now) {
   if (game.mode !== "word" || !wordDemos) return;
-  const c = $("demoCanvas"); if (!c) return;
+  const c = $("demoCanvas"); if (!c || c.style.display === "none") return;
   const dctx = c.getContext("2d");
   const w = c.width, h = c.height;
   // Clean studio dark backdrop
@@ -2305,6 +2314,14 @@ $("navWords").onclick = () => launch("word");
 $("navTranslate").onclick = () => launch("translate");
 $("navChallenge").onclick = () => launch("quiz");
 $("navSpell").onclick = () => launch("spell");
+$("toggleSkelBtn").onclick = () => {
+  const c = $("demoCanvas");
+  const show = c.style.display === "none";
+  c.style.display = show ? "block" : "none";
+  $("demoPlayBtn").style.display = show ? "" : "none";
+  $("demoSpeedBtn").style.display = show ? "" : "none";
+  $("toggleSkelBtn").textContent = show ? "Hide Motion Guide" : "Show Motion Guide";
+};
 $("demoPlayBtn").onclick = () => { demoPlaying = !demoPlaying; $("demoPlayBtn").textContent = demoPlaying ? "Pause" : "Play"; };
 $("demoSpeedBtn").onclick = () => { demoSpeed = demoSpeed === 1 ? 0.5 : 1; $("demoSpeedBtn").textContent = demoSpeed === 1 ? "1× Speed" : "0.5× Slow"; };
 $("translateSource").onchange = () => {
