@@ -1841,6 +1841,44 @@ function spellPick() { game.mode = "spellPick"; reset(); render(); }
 function startSpell(word) { game.mode = "spell"; game.spell = { word, at: 0 }; reset(); render(); }
 function nextSpell() { game.spell.at++; reset(); if (game.spell.at >= game.spell.word.length) game.rightAt = performance.now(); render(); }
 
+// Closely related ISL word actions whose hand shapes/motions overlap on a laptop webcam
+const SIMILAR_WORDS = {
+  "Hello": ["Good Morning", "Good", "Thank You"],
+  "Good Morning": ["Hello", "Good"],
+  "Good": ["Good Morning", "Hello", "Thank You"],
+  "Thank You": ["Good", "Hello"],
+  "I": ["It", "You (plural)"],
+  "It": ["I", "You (plural)"],
+  "You (plural)": ["It", "I"],
+  "Father": ["Brother", "Teacher", "Boy"],
+  "Brother": ["Father", "Boy"],
+  "Boy": ["Father", "Brother", "Girl"],
+  "Girl": ["Boy", "Brother"],
+  "T-Shirt": ["Shirt", "Clothing", "Dress", "Hat"],
+  "Shoes": ["Car", "Clock"],
+  "Big / Large": ["Small / Little", "Long", "Short"],
+  "Small / Little": ["Big / Large", "Short", "Long"],
+  "Long": ["Short", "Big / Large"],
+  "Short": ["Long", "Small / Little"],
+  "Summer": ["Hot", "Dry", "Black"],
+  "Hot": ["Summer", "Dry"],
+  "Dry": ["Hot", "Summer", "Black"],
+  "Black": ["Summer", "Dry", "White"],
+  "White": ["Happy", "Black"],
+  "Happy": ["White", "Good"],
+  "House": ["Store / Shop", "Window", "Bank"],
+  "Store / Shop": ["House", "Window", "Bank"],
+  "Window": ["House", "Store / Shop"],
+  "Bank": ["House", "Store / Shop", "Pen"],
+  "Cellphone": ["Red", "Quiet", "Boy"],
+  "Red": ["Quiet", "Cellphone"],
+  "Quiet": ["Red", "Cellphone"],
+  "Dog": ["Bird", "Cow"],
+  "Bird": ["Dog", "Cow"],
+  "Cow": ["Dog", "Bird"],
+};
+const acceptedWordSet = (goal) => new Set([goal, ...(SIMILAR_WORDS[goal] || [])]);
+
 function isShaking(now) {
   const run = read.trail.filter((q) => now - q.t < 1600);
   if (run.length < 8) return false;
@@ -1960,17 +1998,21 @@ function updateRead(result, now) {
     $("motionBar").style.width = `${Math.round((wordBuffer.length / 30) * 100)}%`;
     const wp = predictWordSeq();
     if (wp && wordBuffer.length >= 24) {
-      const targetMatch = wp.top3.find((r) => r.label === goal);
-      const isStrongMatch = (wp.label === goal && wp.conf >= 0.34) || (targetMatch && targetMatch.conf >= 0.40 && targetMatch.conf >= wp.conf * 0.72);
+      const allowed = acceptedWordSet(goal);
+      const bestAllowed = wp.top3.find((r) => allowed.has(r.label));
+      const isStrongMatch =
+        (allowed.has(wp.label) && wp.conf >= 0.30) ||
+        (bestAllowed && bestAllowed.conf >= 0.32 && bestAllowed.conf >= wp.conf * 0.65);
       if (isStrongMatch) {
         wordHits++;
         game.wrongMsg = "";
         card.classList.remove("wrong");
-        $("state").textContent = `Good! Detecting "${goal}" (${Math.round((targetMatch?.conf || wp.conf) * 100)}%) — hold steady...`;
+        const pct = Math.round((bestAllowed?.conf || wp.conf) * 100);
+        $("state").textContent = `Good! Detecting "${goal}" (${pct}%) — hold steady...`;
         if (wordHits >= 2) gotIt(now);
       } else {
         wordHits = Math.max(0, wordHits - 1);
-        if (wp.conf >= 0.45 && wp.label !== goal) {
+        if (wp.conf >= 0.45 && !allowed.has(wp.label)) {
           game.wrongMsg = `Not quite — saw "${wp.label}" (${Math.round(wp.conf * 100)}%). Copy "${goal}" like the video.`;
           card.classList.add("wrong");
           $("state").textContent = game.wrongMsg;
