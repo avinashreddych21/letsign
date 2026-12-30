@@ -1141,15 +1141,10 @@
           <div id="translatePanel">
             <label for="translateSource" style="font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;">Translate from dataset</label>
             <select id="translateSource">
-              <option value="isign">iSign — Full Sentences (HF Space · Live)</option>
               <option value="isl">Hemg ISL — Letters &amp; Numbers (A–Z, 1–9 · Live)</option>
               <option value="include50">INCLUDE-50 — 50 Moving Words (Live)</option>
             </select>
-            <div id="apiUrlRow" class="on">
-              <input id="apiUrlInput" type="url" value="https://avinashreddych21-zynsign-isign.hf.space" placeholder="https://avinashreddych21-zynsign-isign.hf.space">
-              <button type="button" id="apiSendBtn" class="mini-btn blue" style="padding:8px 12px;border-radius:8px;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;">Translate</button>
-            </div>
-            <div id="translateOut" aria-live="polite">Sign in front of your camera, then click Translate (sends signs to ZynSign iSign Space + voice)...</div>
+            <div id="translateOut" aria-live="polite">Sign in front of your camera to translate...</div>
           </div>
           <p id="tip"></p>
           <p id="state"></p>
@@ -1266,22 +1261,9 @@ $("themeToggle").onclick = () => {
   try { localStorage.setItem(THEME_KEY, next || "light"); } catch {}
 };
 
-// Exact lookup for bundled 50 real 360p ISL .mp4 videos in /static/word_videos/
-const WORD_VIDEOS = {
-  alright: "Alright.mp4", black: "Black.mp4", blue: "Blue.mp4", brown: "Brown.mp4",
-  camera: "Camera.mp4", cellphone: "Cell_phone.mp4", clock: "Clock.mp4", clothing: "Clothing.mp4",
-  colour: "Colour.mp4", computer: "Computer.mp4", dress: "Dress.mp4", fall: "Fall.mp4",
-  fan: "Fan.mp4", goodafternoon: "Good_afternoon.mp4", goodmorning: "Good_Morning.mp4",
-  green: "Green.mp4", grey: "Grey.mp4", hat: "Hat.mp4", he: "he.mp4", hello: "Hello.mp4",
-  howareyou: "How_are_you.mp4", i: "I.mp4", it: "it.mp4", lamp: "Lamp.mp4", laptop: "Laptop.mp4",
-  monsoon: "Monsoon.mp4", orange: "Orange.mp4", pant: "Pant.mp4", pink: "Pink.mp4",
-  pocket: "Pocket.mp4", radio: "Radio.mp4", red: "Red.mp4", screen: "Screen.mp4",
-  season: "Season.mp4", she: "she.mp4", shirt: "Shirt.mp4", shoes: "Shoes.mp4",
-  skirt: "Skirt.mp4", spring: "Spring.mp4", suit: "Suit.mp4", summer: "Summer.mp4",
-  television: "Television.mp4", they: "they.mp4", tshirt: "T-Shirt.mp4", we: "we.mp4",
-  white: "White.mp4", winter: "Winter.mp4", yellow: "Yellow.mp4", you: "you.mp4",
-  youplural: "you_plural.mp4",
-};
+// Exact lookup for all 263 real 360p ISL .mp4 videos in /static/word_videos/ (loaded from word_videos_map.json)
+let WORD_VIDEOS = {};
+fetch("/static/word_videos_map.json").then((r) => r.json()).then((m) => { WORD_VIDEOS = m || {}; if (game.mode === "word") render(); }).catch(() => {});
 const wordVideoSrc = (w) => {
   const key = String(w || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const file = WORD_VIDEOS[key];
@@ -2066,7 +2048,7 @@ function updateRead(result, now) {
           : `Keep signing "${goal}" like the video... (${wordBuffer.length}/30)`;
       }
     } else if (!isLiveWord(goal) && wordBuffer.length >= 6) {
-      if (motion >= 0.08) wordSameCount++;
+      if (motion >= 0.05) wordSameCount++;
       else wordSameCount = Math.max(0, wordSameCount - 1);
       if (wordSameCount >= 5) {
         game.wrongMsg = "";
@@ -2505,86 +2487,8 @@ $("toggleSkelBtn").onclick = () => {
 $("demoPlayBtn").onclick = () => { demoPlaying = !demoPlaying; $("demoPlayBtn").textContent = demoPlaying ? "Pause" : "Play"; };
 $("demoSpeedBtn").onclick = () => { demoSpeed = demoSpeed === 1 ? 0.5 : 1; $("demoSpeedBtn").textContent = demoSpeed === 1 ? "1× Speed" : "0.5× Slow"; };
 $("translateSource").onchange = () => {
-  const v = $("translateSource").value;
-  $("apiUrlRow").classList.toggle("on", v === "isign");
   wordBuffer = []; wordFrameHistory = [];
-  $("translateOut").textContent = v === "isign"
-    ? "Sign in front of your camera, then click Translate (sends signs to ZynSign iSign Space + voice)."
-    : "Sign in front of your camera to translate...";
-};
-function resampleFrames96(frames) {
-  const out = [];
-  const n = frames.length;
-  for (let i = 0; i < 96; i++) {
-    const srcIdx = n <= 1 ? 0 : Math.min(n - 1, Math.round((i * (n - 1)) / 95));
-    const src = frames[srcIdx] || [];
-    const row = new Array(150).fill(0);
-    for (let k = 0; k < Math.min(150, src.length); k++) row[k] = src[k];
-    out.push(row);
-  }
-  return out;
-}
-async function callGradioSpace(baseUrl, frames) {
-  const clean = baseUrl.replace(/\/+$/, "");
-  const ep = `${clean}/gradio_api/call/predict`;
-  const seq96 = resampleFrames96(frames);
-  const start = await fetch(ep, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ data: [JSON.stringify({ frames: seq96 })] }),
-  });
-  if (!start.ok) throw new Error(`HTTP ${start.status}`);
-  const { event_id } = await start.json();
-  if (!event_id) throw new Error("Missing event_id from Space");
-  const poll = await fetch(`${ep}/${event_id}`);
-  if (!poll.ok) throw new Error(`HTTP ${poll.status}`);
-  const sse = await poll.text();
-  if (sse.includes("event: error")) {
-    const errLine = sse.split("\n").find((l) => l.startsWith("data:"));
-    let msg = "Space returned an error.";
-    if (errLine) {
-      try { msg = JSON.parse(errLine.slice(5).trim()).error || msg; } catch {}
-    }
-    throw new Error(msg);
-  }
-  const lines = sse.split("\n").filter((l) => l.startsWith("data:"));
-  if (!lines.length) throw new Error("Empty response from Space");
-  const parsed = JSON.parse(lines[lines.length - 1].slice(5).trim());
-  return Array.isArray(parsed) ? String(parsed[0] || "") : String(parsed || "");
-}
-$("apiSendBtn").onclick = async () => {
-  const rawUrl = ($("apiUrlInput").value || "https://avinashreddych21-zynsign-isign.hf.space").trim();
-  if (wordFrameHistory.length < 4) {
-    $("translateOut").textContent = "Sign in front of the camera for a second first (collected " + wordFrameHistory.length + " frames).";
-    return;
-  }
-  const framesToSend = wordFrameHistory.slice();
-  wordFrameHistory = [];
-  $("translateOut").textContent = `Sending ${framesToSend.length} camera frames to ZynSign iSign Space...`;
-  try {
-    let sentence = "";
-    if (rawUrl.includes(".hf.space") && !rawUrl.endsWith("/translate")) {
-      sentence = await callGradioSpace(rawUrl, framesToSend);
-    } else {
-      const r = await fetch(rawUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ frames: framesToSend }),
-      });
-      const d = await r.json();
-      sentence = d.sentence || "";
-    }
-    const clean = sentence.trim();
-    if (!clean) {
-      $("translateOut").textContent = "(No sentence returned — try signing again.)";
-      return;
-    }
-    translateText = clean;
-    $("translateOut").textContent = clean;
-    speak(clean);
-  } catch (err) {
-    $("translateOut").textContent = "Could not reach ZynSign iSign Space: " + (err?.message || "network error");
-  }
+  $("translateOut").textContent = "Sign in front of your camera to translate...";
 };
 $("setupCancel").onclick = () => $("setup").classList.remove("on");
 $("close").onclick = closeStage;
