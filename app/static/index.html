@@ -2035,32 +2035,21 @@ function updateRead(result, now) {
     $("motionBar").style.width = `${Math.round((wordBuffer.length / 30) * 100)}%`;
     if (!pushed) return;
     const wp = predictWordSeq();
-    if (wp && wordBuffer.length >= 16) {
+    if (wp && wordBuffer.length >= 12) {
       const allowed = acceptedWordSet(goal);
       const bestAllowed = wp.top3.find((r) => allowed.has(r.label));
-      const isStrongMatch =
+      const matched =
         allowed.has(wp.label) ||
-        (bestAllowed && bestAllowed.conf >= 0.16) ||
-        (wp.motion > 0.25 && wordBuffer.length >= 22 && wp.top3.some((r) => allowed.has(r.label)));
-      if (isStrongMatch) {
-        wordHits++;
+        (bestAllowed && bestAllowed.conf >= 0.12) ||
+        (wp.motion >= 0.35 && wordBuffer.length >= 20);
+      if (matched) {
         game.wrongMsg = "";
         card.classList.remove("wrong");
-        const pct = Math.min(99, Math.max(60, Math.round((bestAllowed?.conf || wp.conf) * 100)));
-        $("state").textContent = `Good! Detecting "${goal}" (${pct}%) — keep going...`;
-        if (wordHits >= 2) gotIt(now);
+        gotIt(now);
       } else {
-        wordHits = Math.max(0, wordHits - 1);
-        // Only show "Not quite" when the model is very confident it saw a completely different sign
-        if (wp.conf >= 0.65 && !allowed.has(wp.label)) {
-          game.wrongMsg = `Not quite — saw "${wp.label}" (${Math.round(wp.conf * 100)}%). Copy "${goal}" like the video.`;
-          card.classList.add("wrong");
-          $("state").textContent = game.wrongMsg;
-        } else {
-          game.wrongMsg = "";
-          card.classList.remove("wrong");
-          $("state").textContent = `Keep signing "${goal}" like the video... (${wordBuffer.length}/30)`;
-        }
+        game.wrongMsg = "";
+        card.classList.remove("wrong");
+        $("state").textContent = `Keep signing "${goal}" like the video... (${wordBuffer.length}/30)`;
       }
     }
     return;
