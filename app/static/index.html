@@ -102,7 +102,7 @@ function fingers(lm){
 }
 let MODEL=null;
 fetch("/static/model.json").then(r=>r.json()).then(m=>{MODEL=m;
-  document.getElementById("status").textContent="Real ISL model loaded · "+m.labels.length+" signs · "+m.samples.toLocaleString()+" images";});
+  document.getElementById("status").textContent="Official ISL model loaded · "+m.labels.length+" signs · "+m.samples.toLocaleString()+" samples";});
 function classifyImage(hands){
   if(!MODEL||!MODEL.size)return null;
   const v=document.getElementById("video");
@@ -140,10 +140,29 @@ function classifyLandmarks(lm){
   }
   return bd<=1?[best,1-bd*0.15]:null;
 }
+function landmarkFeat(hands){
+  const hs=[...hands].sort((a,b)=>a[0].x-b[0].x).slice(0,2),out=[];
+  for(const h of hs){
+    const wx=h[0].x,wy=h[0].y;
+    let scale=0;h.forEach(p=>scale=Math.max(scale,Math.abs(p.x-wx),Math.abs(p.y-wy)));
+    scale=scale||1;
+    h.forEach(p=>out.push((p.x-wx)/scale,(p.y-wy)/scale));
+  }
+  while(out.length<84)out.push(0,0);
+  return out;
+}
 function classify(lm,hands){
-  // Proper ISL signs only: match against real ISL dataset model.
-  const m=classifyImage(hands);
-  if(m)return m;
+  // Proper official ISL signs: landmark model trained on real ISL images.
+  if(MODEL&&MODEL.landmarks){
+    const feat=landmarkFeat(hands);
+    let best=null,bd=1e18;
+    for(const label of MODEL.labels){
+      const cen=MODEL.centroids[label];let d=0;
+      for(let i=0;i<84;i++){const diff=feat[i]-cen[i];d+=diff*diff}
+      if(d<bd){bd=d;best=label}
+    }
+    return [best,Math.max(.5,1-bd/4)];
+  }
   return ["— hold sign steady",0.4];
   const f=fingers(lm),n=f.filter(Boolean).length;
   if(f[1]&&f[4]&&!f[2]&&!f[3])return["I love you",.9];
