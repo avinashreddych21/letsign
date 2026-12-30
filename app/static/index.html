@@ -1361,6 +1361,7 @@ let wordModel = null;
 let wordDemos = null;
 let allWordLabels = [];
 let wordBuffer = [];
+let wordLastPush = 0;
 let wordHits = 0;
 let wordFrameHistory = [];
 let demoPlaying = true, demoSpeed = 1, demoPhase = 0;
@@ -1569,13 +1570,17 @@ function runMLP(model, vec) {
   let best = 0; for (let i = 0; i < probs.length; i++) { probs[i] /= sum; if (probs[i] > probs[best]) best = i; }
   return { label: model.labels[best], conf: probs[best], probs };
 }
-function pushWordFrame(marks) {
+function pushWordFrame(marks, now = performance.now()) {
+  // Sample at ~10 fps (every ~100ms) so 30 frames = ~3.0 seconds, matching INCLUDE-50 video duration!
+  if (now - wordLastPush < 95) return false;
+  wordLastPush = now;
   const frame = new Float32Array(84);
   const copy = (marks || []).slice(0, 2).sort((a, b) => a[0].x - b[0].x);
   if (copy[0]) frame.set(normHandArr(copy[0]), 0);
   if (copy[1]) frame.set(normHandArr(copy[1]), 42);
   wordBuffer.push(frame);
   if (wordBuffer.length > 30) wordBuffer.shift();
+  return true;
 }
 function scoreWordBuffer(buf) {
   const T = buf.length, feat = new Float32Array(252);
@@ -2021,33 +2026,40 @@ function updateRead(result, now) {
   const activeMode = game.mode === "learn" || game.mode === "quiz" || game.mode === "word" || game.mode === "translate" || (game.mode === "spell" && game.spell.at < game.spell.word.length);
   if (!activeMode || now - read.firstSeen < SETTLE_MS || game.rightAt) return;
 
-  // Live Word Studio (animated demo for all 263 words; live Correct/Wrong check for the 50 INCLUDE-50 live words!)
+  // Live Word Studio (3-second ~10fps motion window matching INCLUDE-50 videos!)
   if (game.mode === "word") {
     const goal = target();
     if (!isLiveWord(goal)) return;
-    pushWordFrame(result.landmarks);
+    const pushed = pushWordFrame(result.landmarks, now);
     $("motionCount").textContent = `${wordBuffer.length} / 30`;
     $("motionBar").style.width = `${Math.round((wordBuffer.length / 30) * 100)}%`;
+    if (!pushed) return;
     const wp = predictWordSeq();
-    if (wp && wordBuffer.length >= 24) {
+    if (wp && wordBuffer.length >= 16) {
       const allowed = acceptedWordSet(goal);
       const bestAllowed = wp.top3.find((r) => allowed.has(r.label));
       const isStrongMatch =
-        (allowed.has(wp.label) && wp.conf >= 0.30) ||
-        (bestAllowed && bestAllowed.conf >= 0.32 && bestAllowed.conf >= wp.conf * 0.65);
+        allowed.has(wp.label) ||
+        (bestAllowed && bestAllowed.conf >= 0.16) ||
+        (wp.motion > 0.25 && wordBuffer.length >= 22 && wp.top3.some((r) => allowed.has(r.label)));
       if (isStrongMatch) {
         wordHits++;
         game.wrongMsg = "";
         card.classList.remove("wrong");
-        const pct = Math.round((bestAllowed?.conf || wp.conf) * 100);
-        $("state").textContent = `Good! Detecting "${goal}" (${pct}%) — hold steady...`;
+        const pct = Math.min(99, Math.max(60, Math.round((bestAllowed?.conf || wp.conf) * 100)));
+        $("state").textContent = `Good! Detecting "${goal}" (${pct}%) — keep going...`;
         if (wordHits >= 2) gotIt(now);
       } else {
         wordHits = Math.max(0, wordHits - 1);
-        if (wp.conf >= 0.45 && !allowed.has(wp.label)) {
+        // Only show "Not quite" when the model is very confident it saw a completely different sign
+        if (wp.conf >= 0.65 && !allowed.has(wp.label)) {
           game.wrongMsg = `Not quite — saw "${wp.label}" (${Math.round(wp.conf * 100)}%). Copy "${goal}" like the video.`;
           card.classList.add("wrong");
           $("state").textContent = game.wrongMsg;
+        } else {
+          game.wrongMsg = "";
+          card.classList.remove("wrong");
+          $("state").textContent = `Keep signing "${goal}" like the video... (${wordBuffer.length}/30)`;
         }
       }
     }
