@@ -1361,6 +1361,7 @@ let wordModel = null;
 let wordDemos = null;
 let allWordLabels = [];
 let wordBuffer = [];
+let wordHits = 0;
 let wordFrameHistory = [];
 let demoPlaying = true, demoSpeed = 1, demoPhase = 0;
 let translateText = "", lastTransTok = "", lastTransAt = 0;
@@ -1709,10 +1710,15 @@ function render() {
       vEl.style.display = "block";
       vEl.play().catch(() => {});
       if (vFb) vFb.style.display = "none";
+      const dc = document.querySelector(".demo-controls");
+      if (dc) dc.style.display = "none";
+      if ($("demoCanvas")) $("demoCanvas").style.display = "none";
     } else if (vEl) {
       vEl.pause();
       vEl.style.display = "none";
       if (vFb) vFb.style.display = "flex";
+      const dc = document.querySelector(".demo-controls");
+      if (dc) dc.style.display = "flex";
     }
     $("tip").textContent = WORD_GUIDES[letter] || `Watch the video above and copy "${letter}".`;
     $("state").textContent = game.rightAt
@@ -1827,7 +1833,7 @@ function render() {
 }
 
 function go(i) { game.mode = "learn"; game.index = Math.max(0, Math.min(LAST, i)); reset(); render(); }
-function goWord(i) { game.mode = "word"; game.wordIdx = i; wordBuffer = []; demoPhase = 0; reset(); render(); }
+function goWord(i) { game.mode = "word"; game.wordIdx = i; wordBuffer = []; wordHits = 0; demoPhase = 0; reset(); render(); }
 function goTranslate() { game.mode = "translate"; wordBuffer = []; reset(); render(); }
 function startQuiz() { game.mode = "quiz"; game.quiz = shuffle(DECK.filter(hasData)); game.quizAt = 0; game.hinted = new Set(); game.skipped = new Set(); reset(); render(); }
 function nextQuiz() { game.quizAt++; reset(); if (game.quizAt >= game.quiz.length) game.mode = "done"; render(); }
@@ -1953,14 +1959,22 @@ function updateRead(result, now) {
     $("motionCount").textContent = `${wordBuffer.length} / 30`;
     $("motionBar").style.width = `${Math.round((wordBuffer.length / 30) * 100)}%`;
     const wp = predictWordSeq();
-    if (wp && wordBuffer.length >= 22) {
-      const matched = wp.top3.find((r) => r.label === goal && r.conf >= 0.22);
-      if (matched) {
-        gotIt(now);
-      } else if (wp.conf >= 0.35 && wp.label !== goal) {
-        game.wrongMsg = `Wrong — saw "${wp.label}" (${Math.round(wp.conf * 100)}%). Try "${goal}" like the video.`;
-        card.classList.add("wrong");
-        $("state").textContent = game.wrongMsg;
+    if (wp && wordBuffer.length >= 24) {
+      const targetMatch = wp.top3.find((r) => r.label === goal);
+      const isStrongMatch = (wp.label === goal && wp.conf >= 0.34) || (targetMatch && targetMatch.conf >= 0.40 && targetMatch.conf >= wp.conf * 0.72);
+      if (isStrongMatch) {
+        wordHits++;
+        game.wrongMsg = "";
+        card.classList.remove("wrong");
+        $("state").textContent = `Good! Detecting "${goal}" (${Math.round((targetMatch?.conf || wp.conf) * 100)}%) — hold steady...`;
+        if (wordHits >= 2) gotIt(now);
+      } else {
+        wordHits = Math.max(0, wordHits - 1);
+        if (wp.conf >= 0.45 && wp.label !== goal) {
+          game.wrongMsg = `Not quite — saw "${wp.label}" (${Math.round(wp.conf * 100)}%). Copy "${goal}" like the video.`;
+          card.classList.add("wrong");
+          $("state").textContent = game.wrongMsg;
+        }
       }
     }
     return;
