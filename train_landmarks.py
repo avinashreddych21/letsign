@@ -10,7 +10,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
 
-LABELS=[chr(65+i) for i in range(26)]+[str(i) for i in range(1,10)]
+LABELS=[str(i) for i in range(1,10)]+[chr(65+i) for i in range(26)]
 def feat(hands):
     # two hands sorted by wrist x, normalised to wrist + scale
     hands=sorted(hands,key=lambda h:h[0][0])[:2]
