@@ -1,0 +1,51 @@
+source_rars=[('Seasons.rar', 1247366453), ('Electronics.rar', 1744247393), ('Pronouns.rar', 2359965302), ('Colours.rar', 2711404542), ('Clothes.rar', 2774969958), ('Greetings.rar', 2775046830)]
+37. Hat	Clothes.rar	Clothes_1of2/Clothes/37. Hat/MVI_3688.MOV
+38. Dress	Clothes.rar	Clothes_1of2/Clothes/38. Dress/MVI_3693.MOV
+39. Suit	Clothes.rar	Clothes_1of2/Clothes/39. Suit/MVI_3697.MOV
+40. I	Pronouns.rar	Pronouns_1of2/Pronouns/40. I/MVI_0001.MOV
+40. Skirt	Clothes.rar	Clothes_1of2/Clothes/40. Skirt/MVI_3699.MOV
+41. Shirt	Clothes.rar	Clothes_1of2/Clothes/41. Shirt/MVI_3701.MOV
+41. you	Pronouns.rar	Pronouns_1of2/Pronouns/41. you/MVI_0015.MOV
+42. T-Shirt	Clothes.rar	Clothes_2of2/Clothes/42. T-Shirt/MVI_3704.MOV
+42. he	Pronouns.rar	Pronouns_1of2/Pronouns/42. he/MVI_0005.MOV
+43. Pant	Clothes.rar	Clothes_2of2/Clothes/43. Pant/MVI_3707.MOV
+43. she	Pronouns.rar	Pronouns_1of2/Pronouns/43. she/MVI_0009.MOV
+44. Shoes	Clothes.rar	Clothes_2of2/Clothes/44. Shoes/MVI_3710.MOV
+44. it	Pronouns.rar	Pronouns_1of2/Pronouns/44. it/MVI_0013.MOV
+45. Pocket	Clothes.rar	Clothes_2of2/Clothes/45. Pocket/MVI_3713.MOV
+45. we	Pronouns.rar	Pronouns_2of2/Pronouns/45. we/MVI_0017.MOV
+46. Clothing	Clothes.rar	Clothes_2of2/Clothes/46. Clothing/MVI_3716.MOV
+46. you (plural)	Pronouns.rar	Pronouns_2of2/Pronouns/46. you (plural)/MVI_0021.MOV
+47. Red	Colours.rar	Colours_1of2/Colours/47. Red/MVI_3719.MOV
+47. they	Pronouns.rar	Pronouns_2of2/Pronouns/47. they/MVI_0025.MOV
+48. Green	Colours.rar	Colours_1of2/Colours/48. Green/MVI_3722.MOV
+48. Hello	Greetings.rar	Greetings_1of2/Greetings/48. Hello/MVI_0029.MOV
+49. Blue	Colours.rar	Colours_1of2/Colours/49. Blue/MVI_3725.MOV
+49. How are you	Greetings.rar	Greetings_1of2/Greetings/49. How are you/MVI_0033.MOV
+50. Alright	Greetings.rar	Greetings_1of2/Greetings/50. Alright/MVI_0037.MOV
+50. Yellow	Colours.rar	Colours_1of2/Colours/50. Yellow/MVI_3728.MOV
+51. Brown	Colours.rar	Colours_1of2/Colours/51. Brown/MVI_3731.MOV
+51. Clock	Electronics.rar	Electronics_1of2/Electronics/51. Clock/MVI_4524.MOV
+51. Good Morning	Greetings.rar	Greetings_1of2/Greetings/51. Good Morning/MVI_0042.MOV
+52. Good afternoon	Greetings.rar	Greetings_1of2/Greetings/52. Good afternoon/MVI_0046.MOV
+52. Lamp	Electronics.rar	Electronics_1of2/Electronics/52. Lamp/MVI_4528.MOV
+52. Pink	Colours.rar	Colours_2of2/Colours/52. Pink/MVI_3734.MOV
+53. Fan	Electronics.rar	Electronics_1of2/Electronics/53. Fan/MVI_4532.MOV
+53. Orange	Colours.rar	Colours_2of2/Colours/53. Orange/MVI_3737.MOV
+54. Black	Colours.rar	Colours_2of2/Colours/54. Black/MVI_3740.MOV
+54. Cell phone	Electronics.rar	Electronics_1of2/Electronics/54. Cell phone/MVI_4537.MOV
+55. Computer	Electronics.rar	Electronics_1of2/Electronics/55. Computer/MVI_4541.MOV
+55. White	Colours.rar	Colours_2of2/Colours/55. White/MVI_3743.MOV
+56. Grey	Colours.rar	Colours_2of2/Colours/56. Grey/MVI_3746.MOV
+56. Laptop	Electronics.rar	Electronics_2of2/Electronics/56. Laptop/MVI_4545.MOV
+57. Colour	Colours.rar	Colours_2of2/Colours/57. Colour/MVI_3750.MOV
+57. Screen	Electronics.rar	Electronics_2of2/Electronics/57. Screen/MVI_4549.MOV
+58. Camera	Electronics.rar	Electronics_2of2/Electronics/58. Camera/MVI_4553.MOV
+59. Television	Electronics.rar	Electronics_2of2/Electronics/59. Television/MVI_4557.MOV
+60. Radio	Electronics.rar	Electronics_2of2/Electronics/60. Radio/MVI_4561.MOV
+61. Summer	Seasons.rar	Seasons_1of1/Seasons/61. Summer/MVI_4565.MOV
+62. Spring	Seasons.rar	Seasons_1of1/Seasons/62. Spring/MVI_4569.MOV
+63. Winter	Seasons.rar	Seasons_1of1/Seasons/63. Winter/MVI_4573.MOV
+64. Fall	Seasons.rar	Seasons_1of1/Seasons/64. Fall/MVI_4577.MOV
+65. Season	Seasons.rar	Seasons_1of1/Seasons/65. Season/MVI_4581.MOV
+Ex. Monsoon	Seasons.rar	Seasons_1of1/Seasons/Ex. Monsoon/MVI_4671.MOV

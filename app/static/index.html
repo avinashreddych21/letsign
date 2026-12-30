@@ -1117,7 +1117,8 @@
               <input id="wordQuickSearch" type="search" placeholder="Search any of 263 words (e.g. Hello, Car, Bank)..." style="flex:1;padding:9px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg-card);color:var(--ink);font-size:13.5px;">
               <button type="button" id="wordQuickGo" class="mini-btn blue" style="padding:9px 12px;border-radius:9px;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;">Go</button>
             </div>
-            <div style="display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;border:1.5px solid var(--blue-line);background:var(--blue-soft);">
+            <video id="wordVideo" autoplay loop muted playsinline controls style="display:none;width:100%;max-height:240px;border-radius:12px;background:#0f172a;border:1.5px solid var(--blue-line);object-fit:contain;"></video>
+            <div id="wordVideoFallback" style="display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;border:1.5px solid var(--blue-line);background:var(--blue-soft);">
               <strong style="font-size:13.5px;color:var(--ink);">Reference Video Demonstration</strong>
               <p style="font-size:12.5px;color:var(--ink-soft);line-height:1.45;">Watch a real Deaf/ISL signer demonstrate this exact word before practicing in front of your camera:</p>
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;">
@@ -1263,6 +1264,28 @@ $("themeToggle").onclick = () => {
   if (next) document.documentElement.dataset.theme = next;
   else delete document.documentElement.dataset.theme;
   try { localStorage.setItem(THEME_KEY, next || "light"); } catch {}
+};
+
+// Exact lookup for bundled 50 real 360p ISL .mp4 videos in /static/word_videos/
+const WORD_VIDEOS = {
+  alright: "Alright.mp4", black: "Black.mp4", blue: "Blue.mp4", brown: "Brown.mp4",
+  camera: "Camera.mp4", cellphone: "Cell_phone.mp4", clock: "Clock.mp4", clothing: "Clothing.mp4",
+  colour: "Colour.mp4", computer: "Computer.mp4", dress: "Dress.mp4", fall: "Fall.mp4",
+  fan: "Fan.mp4", goodafternoon: "Good_afternoon.mp4", goodmorning: "Good_Morning.mp4",
+  green: "Green.mp4", grey: "Grey.mp4", hat: "Hat.mp4", he: "he.mp4", hello: "Hello.mp4",
+  howareyou: "How_are_you.mp4", i: "I.mp4", it: "it.mp4", lamp: "Lamp.mp4", laptop: "Laptop.mp4",
+  monsoon: "Monsoon.mp4", orange: "Orange.mp4", pant: "Pant.mp4", pink: "Pink.mp4",
+  pocket: "Pocket.mp4", radio: "Radio.mp4", red: "Red.mp4", screen: "Screen.mp4",
+  season: "Season.mp4", she: "she.mp4", shirt: "Shirt.mp4", shoes: "Shoes.mp4",
+  skirt: "Skirt.mp4", spring: "Spring.mp4", suit: "Suit.mp4", summer: "Summer.mp4",
+  television: "Television.mp4", they: "they.mp4", tshirt: "T-Shirt.mp4", we: "we.mp4",
+  white: "White.mp4", winter: "Winter.mp4", yellow: "Yellow.mp4", you: "you.mp4",
+  youplural: "you_plural.mp4",
+};
+const wordVideoSrc = (w) => {
+  const key = String(w || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const file = WORD_VIDEOS[key];
+  return file ? `/static/word_videos/${file}` : "";
 };
 
 // Text-to-Speech (pronounces correct words & translated output aloud)
@@ -1661,6 +1684,10 @@ function render() {
   $("translatePanel").classList.remove("on");
   $("tip").classList.remove("hidden");
   $("kindTag").style.display = "";
+  if (game.mode !== "word") {
+    const vEl = $("wordVideo");
+    if (vEl && !vEl.paused) vEl.pause();
+  }
   const letter = target();
   card.classList.toggle("right", !!game.rightAt || (game.mode === "learn" && learned.has(letter)) || (game.mode === "word" && learnedWords.has(letter)));
   card.classList.toggle("wrong", !game.rightAt && !!game.wrongMsg);
@@ -1674,7 +1701,20 @@ function render() {
     $("picWrap").classList.add("none");
     $("wordDemoWrap").classList.add("on");
     $("demoYtLink").href = `https://www.youtube.com/results?search_query=${encodeURIComponent(letter + " Indian Sign Language ISLRTC")}`;
-    $("tip").textContent = WORD_GUIDES[letter] || `Watch the animated motion demo above and copy "${letter}".`;
+    const vSrc = wordVideoSrc(letter);
+    const vEl = $("wordVideo");
+    const vFb = $("wordVideoFallback");
+    if (vSrc && vEl) {
+      if (vEl.dataset.src !== vSrc) { vEl.dataset.src = vSrc; vEl.src = vSrc; vEl.load(); }
+      vEl.style.display = "block";
+      vEl.play().catch(() => {});
+      if (vFb) vFb.style.display = "none";
+    } else if (vEl) {
+      vEl.pause();
+      vEl.style.display = "none";
+      if (vFb) vFb.style.display = "flex";
+    }
+    $("tip").textContent = WORD_GUIDES[letter] || `Watch the video above and copy "${letter}".`;
     $("state").textContent = game.rightAt
       ? `Correct! "${letter}" — pronounced aloud!`
       : game.wrongMsg || (learnedWords.has(letter) ? "Practiced! Press Next or choose another word." : live ? "Watch the demo above, then perform the sign for live checking." : "Watch the demo & copy it (click Mark Practiced when done).");
@@ -1913,12 +1953,12 @@ function updateRead(result, now) {
     $("motionCount").textContent = `${wordBuffer.length} / 30`;
     $("motionBar").style.width = `${Math.round((wordBuffer.length / 30) * 100)}%`;
     const wp = predictWordSeq();
-    if (wp && wordBuffer.length >= 24) {
-      const matched = wp.top3.find((r) => r.label === goal && r.conf >= 0.25);
+    if (wp && wordBuffer.length >= 22) {
+      const matched = wp.top3.find((r) => r.label === goal && r.conf >= 0.22);
       if (matched) {
         gotIt(now);
       } else if (wp.conf >= 0.35 && wp.label !== goal) {
-        game.wrongMsg = `Wrong — saw "${wp.label}" (${Math.round(wp.conf * 100)}%). Try "${goal}" like the demo.`;
+        game.wrongMsg = `Wrong — saw "${wp.label}" (${Math.round(wp.conf * 100)}%). Try "${goal}" like the video.`;
         card.classList.add("wrong");
         $("state").textContent = game.wrongMsg;
       }
@@ -2223,6 +2263,10 @@ function drawWordDemo(now) {
 
 function drawPicture() {
   if (game.mode === "word" || game.mode === "translate") return;
+  if (game.mode !== "word") {
+    const vEl = $("wordVideo");
+    if (vEl && !vEl.paused) vEl.pause();
+  }
   const letter = target();
   if (!letter || game.mode === "spellPick" || game.mode === "done" || (game.mode === "spell" && game.spell.at >= game.spell.word.length)) return;
   if (pic.dataset.sign === letter) return;
