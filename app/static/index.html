@@ -2353,13 +2353,26 @@ $("translateSource").onchange = () => {
     ? "Sign in front of your camera, then click Translate (sends signs to ZynSign iSign Space + voice)."
     : "Sign in front of your camera to translate...";
 };
+function resampleFrames96(frames) {
+  const out = [];
+  const n = frames.length;
+  for (let i = 0; i < 96; i++) {
+    const srcIdx = n <= 1 ? 0 : Math.min(n - 1, Math.round((i * (n - 1)) / 95));
+    const src = frames[srcIdx] || [];
+    const row = new Array(150).fill(0);
+    for (let k = 0; k < Math.min(150, src.length); k++) row[k] = src[k];
+    out.push(row);
+  }
+  return out;
+}
 async function callGradioSpace(baseUrl, frames) {
   const clean = baseUrl.replace(/\/+$/, "");
   const ep = `${clean}/gradio_api/call/predict`;
+  const seq96 = resampleFrames96(frames);
   const start = await fetch(ep, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ data: [JSON.stringify({ frames })] }),
+    body: JSON.stringify({ data: [JSON.stringify({ frames: seq96 })] }),
   });
   if (!start.ok) throw new Error(`HTTP ${start.status}`);
   const { event_id } = await start.json();
@@ -2367,6 +2380,14 @@ async function callGradioSpace(baseUrl, frames) {
   const poll = await fetch(`${ep}/${event_id}`);
   if (!poll.ok) throw new Error(`HTTP ${poll.status}`);
   const sse = await poll.text();
+  if (sse.includes("event: error")) {
+    const errLine = sse.split("\n").find((l) => l.startsWith("data:"));
+    let msg = "Space returned an error.";
+    if (errLine) {
+      try { msg = JSON.parse(errLine.slice(5).trim()).error || msg; } catch {}
+    }
+    throw new Error(msg);
+  }
   const lines = sse.split("\n").filter((l) => l.startsWith("data:"));
   if (!lines.length) throw new Error("Empty response from Space");
   const parsed = JSON.parse(lines[lines.length - 1].slice(5).trim());
