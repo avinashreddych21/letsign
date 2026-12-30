@@ -656,6 +656,94 @@
     @keyframes shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
     @media (prefers-reduced-motion: reduce) { #pic.shake { animation: none; } }
 
+    #wordDemoWrap {
+      margin: 12px 0;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    #wordDemoWrap.on { display: flex; }
+    #demoCanvas {
+      width: 100%;
+      height: 220px;
+      border-radius: var(--radius-sm);
+      background: #0f172a;
+      border: 1.5px solid var(--blue-line);
+      display: block;
+    }
+    .demo-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .demo-controls button, .demo-controls a {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .demo-controls button:hover, .demo-controls a:hover { border-color: var(--blue); color: var(--blue); }
+    .motion-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--mute); }
+    .motion-bar-wrap { height: 7px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .motion-bar { height: 100%; width: 0%; background: var(--blue); transition: width 90ms linear; }
+    #card.wrong { background: #fef2f2; border-color: #ef4444; }
+    #card.wrong #state { color: #b91c1c; }
+
+    #translatePanel {
+      margin: 12px 0;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #translatePanel.on { display: flex; }
+    #translateSource {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    #apiUrlRow { display: none; gap: 6px; }
+    #apiUrlRow.on { display: flex; }
+    #apiUrlInput {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--line);
+      font-size: 12.5px;
+      background: var(--bg-card);
+      color: var(--ink);
+    }
+    #translateOut {
+      min-height: 92px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--blue-line);
+      background: var(--blue-soft);
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .word-chips-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .word-chip { padding: 7px 12px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--bg-card); color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .word-chip:hover { border-color: var(--blue); color: var(--blue); }
+    .word-chip.now { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .word-chip.done { background: var(--green-bg); border-color: var(--green); color: var(--green-ink); }
+
     #tip { font-size: 14px; line-height: 1.5; color: var(--ink-soft); min-height: 2.8em; }
     #tip.hidden { visibility: hidden; }
     #card.right #tip { color: var(--green-ink); }
@@ -843,6 +931,8 @@
 
       <div class="nav-links">
         <button type="button" id="navLearn">Learn Signs</button>
+        <button type="button" id="navWords">Words</button>
+        <button type="button" id="navTranslate">Translate</button>
         <button type="button" id="navChallenge">Challenge Mode</button>
         <button type="button" id="navSpell">Fingerspell</button>
         <a href="#resources">Deaf Educators</a>
@@ -875,6 +965,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
             Start Signing
           </button>
+          <button id="startWords" class="btn-outline" type="button">Learn Words (50)</button>
+          <button id="startTranslate" class="btn-outline" type="button">Live Translate</button>
           <button id="startQuiz" class="btn-outline" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
             Test Yourself
@@ -1020,6 +1112,31 @@
           <div id="picWrap">
             <img id="pic" src="/static/illustrations/A.webp" alt="ISL hand sign for A">
           </div>
+          <div id="wordDemoWrap">
+            <canvas id="demoCanvas" width="420" height="220" aria-label="Animated ISL word motion reference"></canvas>
+            <div class="demo-controls">
+              <div style="display:flex;gap:6px;">
+                <button type="button" id="demoPlayBtn">Pause</button>
+                <button type="button" id="demoSpeedBtn">1× Speed</button>
+              </div>
+              <a id="demoYtLink" href="http://www.islrtc.nic.in" target="_blank" rel="noopener">▶ Video Demo</a>
+            </div>
+            <div class="motion-meta"><span>Motion check</span><span id="motionCount">0 / 30</span></div>
+            <div class="motion-bar-wrap"><div class="motion-bar" id="motionBar"></div></div>
+          </div>
+          <div id="translatePanel">
+            <label for="translateSource" style="font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;">Translate from dataset</label>
+            <select id="translateSource">
+              <option value="isl">Hemg ISL — Letters &amp; Numbers (A–Z, 1–9 · Live)</option>
+              <option value="include50">INCLUDE-50 — 50 Moving Words (Live)</option>
+              <option value="isign">iSign / CISLR — Full Sentences (GPU API URL)</option>
+            </select>
+            <div id="apiUrlRow">
+              <input id="apiUrlInput" type="url" placeholder="https://your-space.hf.space/translate">
+              <button type="button" id="apiSendBtn" class="mini-btn blue" style="padding:8px 12px;border-radius:8px;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;">Translate</button>
+            </div>
+            <div id="translateOut" aria-live="polite">Sign in front of your camera to translate...</div>
+          </div>
           <p id="tip"></p>
           <p id="state"></p>
           <div class="card-buttons" id="buttons"></div>
@@ -1037,7 +1154,7 @@
         </div>
       </div>
 
-      <section class="boxes-section" aria-label="Letters and numbers">
+      <section class="boxes-section" id="signBoxesWrap" aria-label="Letters and numbers">
         <div class="boxes-head">
           <h2>Letters (A–Z)</h2>
           <div class="boxes-legend">
@@ -1051,6 +1168,14 @@
           <h2>Numbers (1–10)</h2>
         </div>
         <div class="boxes-grid" id="numberBoxes"></div>
+      </section>
+
+      <section class="boxes-section" id="wordChipsWrap" style="display:none;" aria-label="50 ISL words">
+        <div class="boxes-head">
+          <h2>50 ISL Words (INCLUDE-50)</h2>
+          <span style="font-size:12.5px;color:var(--mute);">Matched: <b id="wordDoneCount">0</b>/50</span>
+        </div>
+        <div class="word-chips-grid" id="wordChipsGrid"></div>
       </section>
     </div>
   </div>
@@ -1124,9 +1249,81 @@ $("themeToggle").onclick = () => {
   try { localStorage.setItem(THEME_KEY, next || "light"); } catch {}
 };
 
+// Text-to-Speech (pronounces correct words & translated output aloud)
+function speak(text) {
+  if (!text || !("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.rate = 0.96;
+    u.lang = "en-IN";
+    speechSynthesis.speak(u);
+  } catch {}
+}
+
+// Step-by-step action guides for all 50 INCLUDE-50 ISL words
+const WORD_GUIDES = {
+  "Dog": "Tap fingers softly twice near your waist/chest like calling a dog.",
+  "Loud": "Point near your ear, then move both open hands outward sharply.",
+  "Car": "Hold both closed fists in front of you and turn them like a steering wheel.",
+  "Election": "Pinch fingers like holding a ballot and drop it straight down into a box.",
+  "Train Ticket": "Hold one flat palm steady and punch across its edge with your other fingers.",
+  "House": "Touch fingertips above chest to form a roof, then drop hands down for walls.",
+  "Death": "Hold one flat hand palm-down and flip both flat hands over smoothly.",
+  "Quiet": "Bring your upright index finger gently vertically in front of your lips.",
+  "Court": "Mime tapping a gavel downward twice, or balance cupped palms like scales.",
+  "Store / Shop": "Hold both open palms up and move them forward slightly.",
+  "Window": "Hold both flat hands stacked horizontally and slide the top hand upward.",
+  "Happy": "Brush your open palms upward lightly over your chest twice.",
+  "Pen": "Pinch thumb and index finger together and move across your palm like writing.",
+  "Bank": "Mime counting notes across your palm or stack fists like a vault.",
+  "Hat": "Tap both flat hands gently above the top of your head like placing a cap.",
+  "Bird": "Pinch thumb and index finger near your mouth twice like a bird's beak.",
+  "I": "Point your index finger inward toward the center of your chest.",
+  "Paint": "Hold one flat palm and brush your other open hand up and down across it.",
+  "T-Shirt": "Pinch near both shoulders/chest and tug downward slightly.",
+  "Shoes": "Hold both closed fists near each other and tap their sides twice.",
+  "It": "Point your index finger forward once toward the space in front of you.",
+  "You (plural)": "Sweep your pointing index finger in a horizontal arc from left to right.",
+  "Red": "Touch your index fingertip gently to your lower lip and pull downward.",
+  "Hello": "Raise your open hand near your forehead/side of face and wave outward.",
+  "Cow": "Hold thumb and pinky out near the sides of your forehead like small horns.",
+  "Good Morning": "Show a thumbs up, then lift your open hand up like the rising sun.",
+  "Fan": "Point one index finger up and circle it smoothly like spinning blades.",
+  "Black": "Draw your index finger straight across your eyebrow from center outward.",
+  "Cellphone": "Make a C or Y hand shape near your ear/cheek like holding a phone.",
+  "Thank You": "Touch flat fingertips near your chin and move smoothly forward and down.",
+  "White": "Place open fingers on your chest and pull forward while closing them.",
+  "Father": "Touch flat fingertips near your forehead and bring your hand forward.",
+  "Summer": "Wipe your index finger smoothly across your forehead.",
+  "Fall": "Hold one hand upright as a tree and flutter the other hand gently downward.",
+  "Brother": "Move from forehead/cheek area and stack two index fingers side by side.",
+  "Monday": "Form the M hand sign and give it a small gentle circular motion.",
+  "Boy": "Pinch thumb and index finger near your forehead/cap brim and pull forward.",
+  "Girl": "Trace your thumb gently down along your jawline toward your chin.",
+  "Year": "Hold one fist steady and circle your other fist around it once.",
+  "Long": "Hold one index finger steady and slide your other index finger along your forearm.",
+  "Short": "Hold both flat palms horizontally close together, moving slightly downward.",
+  "Big / Large": "Start with both palms close at chest center, then spread wide apart.",
+  "Teacher": "Start pinched near forehead/temples and move both hands forward twice.",
+  "Small / Little": "Hold both flat palms facing each other and bring them closer.",
+  "Time": "Tap your index finger twice gently on your opposite wrist like a watch.",
+  "Hot": "Place open palm near your mouth and pull quickly away downward.",
+  "Priest": "Trace a neat line near your collar/neck or bring palms together.",
+  "New": "Brush the back of your cupped hand smoothly upward across the other palm.",
+  "Good": "Give a clear thumbs up or touch chin and move open palm forward.",
+  "Dry": "Draw your index finger across your chin and curl it downward.",
+};
+
 // ---------- models & preloading ----------
 const alphabet = new AlphabetModel(), numbers = new AlphabetModel();
 let islModel = null;
+let wordModel = null;
+let wordDemos = null;
+let wordBuffer = [];
+let wordFrameHistory = [];
+let demoPlaying = true, demoSpeed = 1, demoPhase = 0;
+let translateText = "", lastTransTok = "", lastTransAt = 0;
 
 function islFeatures(marks, flipX = false) {
   const copy = marks.slice(0, 2).map((h) => flipX ? h.map((p) => ({ x: 1 - p.x, y: p.y })) : h);
@@ -1225,6 +1422,13 @@ const dataReady = Promise.all([
   download("/static/isl_model.json", 8e5).then((b) => {
     islModel = JSON.parse(new TextDecoder().decode(b));
   }).catch(() => { islModel = null; }),
+  download("/static/include50_model.json", 1.5e6).then((b) => {
+    wordModel = JSON.parse(new TextDecoder().decode(b));
+    buildWordChips();
+  }).catch(() => { wordModel = null; }),
+  download("/static/include50_demos.json", 4.5e5).then((b) => {
+    wordDemos = JSON.parse(new TextDecoder().decode(b)).demos || {};
+  }).catch(() => { wordDemos = null; }),
 ]);
 
 // ---------- layout ----------
@@ -1274,8 +1478,92 @@ const shuffle = (list) => {
   return a;
 };
 
-const game = { mode: "learn", index: 0, quiz: [], quizAt: 0, hinted: new Set(), skipped: new Set(), isHint: false, spell: { word: "", at: 0 }, rightAt: 0 };
-const target = () => game.mode === "quiz" ? game.quiz[game.quizAt] : game.mode === "spell" ? game.spell.word[game.spell.at] : DECK[game.index];
+const WORDS_KEY = "zynsign-words-v1";
+const learnedWords = new Set((() => { try { return JSON.parse(localStorage.getItem(WORDS_KEY) || "[]"); } catch { return []; } })());
+const saveWords = () => { try { localStorage.setItem(WORDS_KEY, JSON.stringify([...learnedWords])); } catch {} };
+
+const game = { mode: "learn", index: 0, wordIdx: 0, quiz: [], quizAt: 0, hinted: new Set(), skipped: new Set(), isHint: false, spell: { word: "", at: 0 }, rightAt: 0, wrongMsg: "" };
+const target = () => {
+  if (game.mode === "word") return wordModel?.labels[game.wordIdx] || "Hello";
+  if (game.mode === "quiz") return game.quiz[game.quizAt];
+  if (game.mode === "spell") return game.spell.word[game.spell.at];
+  return DECK[game.index];
+};
+
+function normHandArr(h) {
+  const wx = h[0].x, wy = h[0].y;
+  let scale = 0;
+  for (let i = 0; i < h.length; i++) {
+    const ax = Math.abs(h[i].x - wx), ay = Math.abs(h[i].y - wy);
+    if (ax > scale) scale = ax;
+    if (ay > scale) scale = ay;
+  }
+  if (!scale) scale = 1;
+  const out = new Float32Array(42);
+  for (let i = 0; i < h.length; i++) { out[i * 2] = (h[i].x - wx) / scale; out[i * 2 + 1] = (h[i].y - wy) / scale; }
+  return out;
+}
+function runMLP(model, vec) {
+  let a = vec;
+  const layers = model.layers;
+  for (let li = 0; li < layers.length; li++) {
+    const { w, b } = layers[li];
+    const res = new Float32Array(b.length);
+    const isLast = li === layers.length - 1;
+    for (let i = 0; i < b.length; i++) {
+      const row = w[i]; let s = b[i];
+      for (let j = 0; j < row.length; j++) s += row[j] * a[j];
+      res[i] = isLast ? s : (s > 0 ? s : 0);
+    }
+    a = res;
+  }
+  let maxL = -Infinity; for (let i = 0; i < a.length; i++) if (a[i] > maxL) maxL = a[i];
+  let sum = 0; const probs = new Float32Array(a.length);
+  for (let i = 0; i < a.length; i++) { probs[i] = Math.exp(a[i] - maxL); sum += probs[i]; }
+  let best = 0; for (let i = 0; i < probs.length; i++) { probs[i] /= sum; if (probs[i] > probs[best]) best = i; }
+  return { label: model.labels[best], conf: probs[best], probs };
+}
+function pushWordFrame(marks) {
+  const frame = new Float32Array(84);
+  const copy = (marks || []).slice(0, 2).sort((a, b) => a[0].x - b[0].x);
+  if (copy[0]) frame.set(normHandArr(copy[0]), 0);
+  if (copy[1]) frame.set(normHandArr(copy[1]), 42);
+  wordBuffer.push(frame);
+  if (wordBuffer.length > 30) wordBuffer.shift();
+}
+function predictWordSeq() {
+  if (!wordModel || wordBuffer.length < 20) return null;
+  const T = wordBuffer.length, feat = new Float32Array(252);
+  for (let t = 0; t < T; t++) for (let d = 0; d < 84; d++) feat[d] += wordBuffer[t][d];
+  for (let d = 0; d < 84; d++) feat[d] /= T;
+  for (let t = 0; t < T; t++) for (let d = 0; d < 84; d++) { const e = wordBuffer[t][d] - feat[d]; feat[84 + d] += e * e; }
+  for (let d = 0; d < 84; d++) feat[84 + d] = Math.sqrt(feat[84 + d] / T);
+  const win = Math.min(6, Math.floor(T / 2));
+  for (let d = 0; d < 84; d++) {
+    let s0 = 0, s1 = 0;
+    for (let k = 0; k < win; k++) { s0 += wordBuffer[k][d]; s1 += wordBuffer[T - 1 - k][d]; }
+    feat[168 + d] = (s1 - s0) / win;
+  }
+  const { mean, std } = wordModel;
+  for (let i = 0; i < 252; i++) feat[i] = (feat[i] - mean[i]) / std[i];
+  const res = runMLP(wordModel, feat);
+  const top3 = Array.from(res.probs).map((p, i) => ({ label: wordModel.labels[i], conf: p })).sort((a, b) => b.conf - a.conf).slice(0, 3);
+  return { ...res, top3 };
+}
+function buildWordChips() {
+  if (!wordModel) return;
+  const grid = $("wordChipsGrid"); if (!grid) return;
+  grid.innerHTML = "";
+  wordModel.labels.forEach((w, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `word-chip ${game.mode === "word" && game.wordIdx === i ? "now" : ""} ${learnedWords.has(w) ? "done" : ""}`;
+    b.textContent = w;
+    b.onclick = () => goWord(i);
+    grid.append(b);
+  });
+  const wc = $("wordDoneCount"); if (wc) wc.textContent = String(learnedWords.size);
+}
 
 function button(label, onClick, isMain = false, disabled = false) {
   const b = document.createElement("button");
@@ -1313,6 +1601,9 @@ function syncBoxes() {
     el.classList.toggle("now", i === now);
   });
   $("doneCount").textContent = String(DECK.filter((s) => learned.has(s)).length);
+  $("signBoxesWrap").style.display = game.mode === "word" ? "none" : "";
+  $("wordChipsWrap").style.display = game.mode === "word" ? "" : "none";
+  if (game.mode === "word") buildWordChips();
 }
 
 function render() {
@@ -1321,12 +1612,45 @@ function render() {
   buttons.classList.remove("two");
   $("letter").classList.toggle("word", game.mode === "spell");
   $("picWrap").classList.remove("hidden", "none");
+  $("wordDemoWrap").classList.remove("on");
+  $("translatePanel").classList.remove("on");
   $("tip").classList.remove("hidden");
   $("kindTag").style.display = "";
   const letter = target();
-  card.classList.toggle("right", !!game.rightAt || (game.mode === "learn" && learned.has(letter)));
+  card.classList.toggle("right", !!game.rightAt || (game.mode === "learn" && learned.has(letter)) || (game.mode === "word" && learnedWords.has(letter)));
+  card.classList.toggle("wrong", !game.rightAt && !!game.wrongMsg);
 
-  if (game.mode === "spellPick") {
+  if (game.mode === "word") {
+    const total = wordModel?.labels.length || 50;
+    $("where").textContent = `Word ${game.wordIdx + 1} of ${total}`;
+    $("letterText").textContent = letter;
+    $("kindTag").textContent = "ISL Word";
+    $("picWrap").classList.add("none");
+    $("wordDemoWrap").classList.add("on");
+    $("demoYtLink").href = `https://www.youtube.com/results?search_query=${encodeURIComponent(letter + " Indian Sign Language ISLRTC")}`;
+    $("tip").textContent = WORD_GUIDES[letter] || `Watch the motion demo above and copy "${letter}" in front of your camera.`;
+    $("state").textContent = game.rightAt
+      ? `Correct! "${letter}" — pronounced aloud!`
+      : game.wrongMsg || (learnedWords.has(letter) ? "Matched! Press Next or practice again." : "Watch the demo above, then perform the sign.");
+    buttons.append(
+      button("Prev", () => goWord((game.wordIdx - 1 + total) % total)),
+      button("🔊 Hear Word", () => speak(letter)),
+      button("Next", () => goWord((game.wordIdx + 1) % total), true)
+    );
+  } else if (game.mode === "translate") {
+    $("where").textContent = "Live Translate";
+    $("letterText").textContent = "Translate";
+    $("kindTag").style.display = "none";
+    $("picWrap").classList.add("none");
+    $("translatePanel").classList.add("on");
+    $("tip").textContent = "Pick a dataset source above and sign in front of your laptop camera.";
+    $("state").textContent = "";
+    buttons.append(
+      button("🔊 Speak", () => { if (translateText.trim()) speak(translateText); }, true),
+      button("Undo", () => { const p = translateText.trim().split(/\s+/); p.pop(); translateText = p.join(" "); $("translateOut").textContent = translateText || "Sign in front of your camera to translate..."; }),
+      button("Clear", () => { translateText = ""; $("translateOut").textContent = "Sign in front of your camera to translate..."; })
+    );
+  } else if (game.mode === "spellPick") {
     $("where").textContent = "Fingerspell";
     $("letterText").textContent = "Spell";
     $("kindTag").style.display = "none";
@@ -1415,6 +1739,8 @@ function render() {
 }
 
 function go(i) { game.mode = "learn"; game.index = Math.max(0, Math.min(LAST, i)); reset(); render(); }
+function goWord(i) { game.mode = "word"; game.wordIdx = i; wordBuffer = []; demoPhase = 0; reset(); render(); }
+function goTranslate() { game.mode = "translate"; wordBuffer = []; reset(); render(); }
 function startQuiz() { game.mode = "quiz"; game.quiz = shuffle(DECK.filter(hasData)); game.quizAt = 0; game.hinted = new Set(); game.skipped = new Set(); reset(); render(); }
 function nextQuiz() { game.quizAt++; reset(); if (game.quizAt >= game.quiz.length) game.mode = "done"; render(); }
 function spellPick() { game.mode = "spellPick"; reset(); render(); }
@@ -1437,6 +1763,7 @@ function isShaking(now) {
 
 function reset() {
   game.rightAt = 0;
+  game.wrongMsg = "";
   game.isHint = false;
   read.history = [];
   read.shown = null;
@@ -1448,6 +1775,16 @@ function reset() {
 function gotIt(now) {
   if (game.rightAt) return;
   game.rightAt = now;
+  game.wrongMsg = "";
+  if (game.mode === "word") {
+    const w = target();
+    learnedWords.add(w);
+    saveWords();
+    speak(w);
+    render();
+    setTimeout(() => { if (game.mode === "word" && game.rightAt === now) goWord((game.wordIdx + 1) % (wordModel?.labels.length || 50)); }, 1200);
+    return;
+  }
   if (game.mode === "spell") {
     render();
     setTimeout(() => { if (game.mode === "spell" && game.rightAt === now) nextSpell(); }, 480);
@@ -1517,8 +1854,61 @@ function updateRead(result, now) {
   read.trail.push({ t: now, tips: { 0: hand.screen[0], 4: hand.screen[4], c: palm }, size });
   while (read.trail.length && now - read.trail[0].t > 1800) read.trail.shift();
 
-  const activeMode = game.mode === "learn" || game.mode === "quiz" || (game.mode === "spell" && game.spell.at < game.spell.word.length);
+  const activeMode = game.mode === "learn" || game.mode === "quiz" || game.mode === "word" || game.mode === "translate" || (game.mode === "spell" && game.spell.at < game.spell.word.length);
   if (!activeMode || now - read.firstSeen < SETTLE_MS || game.rightAt) return;
+
+  // Live Word Studio (INCLUDE-50 animated demo + Correct/Wrong + Pronounce aloud!)
+  if (game.mode === "word") {
+    pushWordFrame(result.landmarks);
+    $("motionCount").textContent = `${wordBuffer.length} / 30`;
+    $("motionBar").style.width = `${Math.round((wordBuffer.length / 30) * 100)}%`;
+    const wp = predictWordSeq();
+    if (wp && wordBuffer.length >= 24) {
+      const goal = target();
+      const matched = wp.top3.find((r) => r.label === goal && r.conf >= 0.25);
+      if (matched) {
+        gotIt(now);
+      } else if (wp.conf >= 0.35 && wp.label !== goal) {
+        game.wrongMsg = `Wrong — saw "${wp.label}" (${Math.round(wp.conf * 100)}%). Try "${goal}" like the demo.`;
+        card.classList.add("wrong");
+        $("state").textContent = game.wrongMsg;
+      }
+    }
+    return;
+  }
+
+  // Live Translate (switch dataset source)
+  if (game.mode === "translate") {
+    const src = $("translateSource").value;
+    if (src === "isl" && islModel) {
+      const pred = islPredict(result.landmarks);
+      if (pred && pred.conf >= 0.72 && (pred.label !== lastTransTok || now - lastTransAt > 1800)) {
+        lastTransTok = pred.label; lastTransAt = now;
+        translateText = (translateText + pred.label).slice(-120);
+        $("translateOut").textContent = translateText;
+      }
+    } else if (src === "include50") {
+      pushWordFrame(result.landmarks);
+      const wp = predictWordSeq();
+      if (wp && wordBuffer.length >= 26 && wp.conf >= 0.42 && (wp.label !== lastTransTok || now - lastTransAt > 2000)) {
+        lastTransTok = wp.label; lastTransAt = now;
+        translateText = (translateText ? translateText + " " : "") + wp.label;
+        $("translateOut").textContent = translateText;
+        speak(wp.label);
+        wordBuffer = [];
+      }
+    } else if (src === "isign") {
+      // Collect pose+hands frame stub for remote Hugging Face Space API
+      if (wordFrameHistory.length < 96) {
+        const row = new Array(150).fill(0);
+        const hands = (result.landmarks || []).slice(0, 2);
+        if (hands[0]) hands[0].forEach((p, k) => { row[66 + k * 2] = p.x; row[66 + k * 2 + 1] = p.y; });
+        if (hands[1]) hands[1].forEach((p, k) => { row[108 + k * 2] = p.x; row[108 + k * 2 + 1] = p.y; });
+        wordFrameHistory.push(row);
+      }
+    }
+    return;
+  }
 
   const goal = target();
   const handCount = result.landmarks?.length || 0;
@@ -1684,7 +2074,64 @@ function draw(now) {
   }
 }
 
+function drawWordDemo(now) {
+  if (game.mode !== "word" || !wordDemos) return;
+  const c = $("demoCanvas"); if (!c) return;
+  const dctx = c.getContext("2d");
+  const w = c.width, h = c.height;
+  dctx.fillStyle = "#0f172a"; dctx.fillRect(0, 0, w, h);
+  const frames = wordDemos[target()];
+  if (!frames || !frames.length) {
+    dctx.fillStyle = "#94a3b8"; dctx.font = "600 14px -apple-system,Segoe UI,Arial,sans-serif"; dctx.textAlign = "center";
+    dctx.fillText("Motion demo loading...", w / 2, h / 2);
+    return;
+  }
+  if (demoPlaying) demoPhase = (demoPhase + 0.014 * demoSpeed) % frames.length;
+  const i0 = Math.floor(demoPhase) % frames.length;
+  const i1 = (i0 + 1) % frames.length;
+  const t = demoPhase - Math.floor(demoPhase);
+  const lerp = (a, b) => a + (b - a) * t;
+  const f0 = frames[i0], f1 = frames[i1];
+
+  // Map normalized [0..1] pose/hand coordinates cleanly into canvas
+  const px = (x) => (1 - x) * (w - 40) + 20;
+  const py = (y) => y * (h - 24) + 12;
+
+  // Pose upper body: 0=nose, 1=LS, 2=RS, 3=LE, 4=RE, 5=LW, 6=RW
+  const pose = [];
+  for (let k = 0; k < 7; k++) {
+    pose.push([lerp(f0[0][k * 2], f1[0][k * 2]), lerp(f0[0][k * 2 + 1], f1[0][k * 2 + 1])]);
+  }
+  dctx.save();
+  dctx.strokeStyle = "rgba(148,163,184,0.65)"; dctx.lineWidth = 3; dctx.lineCap = "round";
+  [[1,2],[1,3],[3,5],[2,4],[4,6]].forEach(([a, b]) => {
+    if (pose[a][0] && pose[b][0]) {
+      dctx.beginPath(); dctx.moveTo(px(pose[a][0]), py(pose[a][1])); dctx.lineTo(px(pose[b][0]), py(pose[b][1])); dctx.stroke();
+    }
+  });
+  // Head circle at nose
+  if (pose[0][0]) {
+    dctx.fillStyle = "rgba(148,163,184,0.28)";
+    dctx.beginPath(); dctx.arc(px(pose[0][0]), py(pose[0][1]), 16, 0, Math.PI * 2); dctx.fill();
+  }
+  // Draw both real recorded 21-point hands in crisp white X-Ray style!
+  [1, 2].forEach((hi) => {
+    let sum = 0; for (let j = 0; j < 42; j++) sum += Math.abs(f0[hi][j]);
+    if (sum < 0.01) return;
+    const pts = [];
+    for (let k = 0; k < 21; k++) pts.push([px(lerp(f0[hi][k * 2], f1[hi][k * 2])), py(lerp(f0[hi][k * 2 + 1], f1[hi][k * 2 + 1]))]);
+    dctx.strokeStyle = "#ffffff"; dctx.lineWidth = 2; dctx.shadowColor = "rgba(255,255,255,0.6)"; dctx.shadowBlur = 5;
+    dctx.beginPath(); HAND_LINKS.forEach(([a, b]) => { dctx.moveTo(pts[a][0], pts[a][1]); dctx.lineTo(pts[b][0], pts[b][1]); }); dctx.stroke();
+    dctx.fillStyle = "#38bdf8"; dctx.shadowBlur = 0;
+    pts.forEach(([x, y]) => { dctx.beginPath(); dctx.arc(x, y, 2.2, 0, Math.PI * 2); dctx.fill(); });
+  });
+  dctx.restore();
+  dctx.fillStyle = "rgba(226,232,240,0.75)"; dctx.font = "600 11px -apple-system,Segoe UI,Arial,sans-serif"; dctx.textAlign = "left";
+  dctx.fillText(`INCLUDE-50 Real Motion Demo · ${target()}`, 12, h - 10);
+}
+
 function drawPicture() {
+  if (game.mode === "word" || game.mode === "translate") return;
   const letter = target();
   if (!letter || game.mode === "spellPick" || game.mode === "done" || (game.mode === "spell" && game.spell.at >= game.spell.word.length)) return;
   if (pic.dataset.sign === letter) return;
@@ -1704,6 +2151,7 @@ function frame(now) {
   }
   draw(now);
   drawPicture();
+  drawWordDemo(now);
   requestAnimationFrame(frame);
 }
 
@@ -1754,6 +2202,8 @@ async function openStage(mode) {
   document.body.style.overflow = "hidden";
   if (mode === "quiz") startQuiz();
   else if (mode === "spell") spellPick();
+  else if (mode === "word") goWord(0);
+  else if (mode === "translate") goTranslate();
   else {
     const first = DECK.findIndex((l) => !learned.has(l));
     go(first < 0 ? 0 : first);
@@ -1784,12 +2234,40 @@ function closeStage() {
 }
 
 $("start").onclick = () => launch("learn");
+$("startWords").onclick = () => launch("word");
+$("startTranslate").onclick = () => launch("translate");
 $("startQuiz").onclick = () => launch("quiz");
 $("startSpell").onclick = () => launch("spell");
 $("navStart").onclick = () => launch("learn");
 $("navLearn").onclick = () => launch("learn");
+$("navWords").onclick = () => launch("word");
+$("navTranslate").onclick = () => launch("translate");
 $("navChallenge").onclick = () => launch("quiz");
 $("navSpell").onclick = () => launch("spell");
+$("demoPlayBtn").onclick = () => { demoPlaying = !demoPlaying; $("demoPlayBtn").textContent = demoPlaying ? "Pause" : "Play"; };
+$("demoSpeedBtn").onclick = () => { demoSpeed = demoSpeed === 1 ? 0.5 : 1; $("demoSpeedBtn").textContent = demoSpeed === 1 ? "1× Speed" : "0.5× Slow"; };
+$("translateSource").onchange = () => {
+  const v = $("translateSource").value;
+  $("apiUrlRow").classList.toggle("on", v === "isign");
+  wordBuffer = []; wordFrameHistory = [];
+  $("translateOut").textContent = v === "isign" ? "Enter your hosted iSign Space URL above, sign, then click Translate." : "Sign in front of your camera to translate...";
+};
+$("apiSendBtn").onclick = async () => {
+  const url = ($("apiUrlInput").value || "").trim();
+  if (!url) { $("translateOut").textContent = "Paste your iSign server URL (e.g. https://your-space.hf.space/translate)."; return; }
+  if (wordFrameHistory.length < 4) { $("translateOut").textContent = "Sign in front of the camera for a second first."; return; }
+  $("translateOut").textContent = "Translating...";
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ frames: wordFrameHistory }) });
+    const d = await r.json();
+    const s = d.sentence || "(no output)";
+    $("translateOut").textContent = s;
+    wordFrameHistory = [];
+    if (d.sentence) speak(d.sentence);
+  } catch {
+    $("translateOut").textContent = "Could not reach iSign API URL. Check CORS & server status.";
+  }
+};
 $("setupCancel").onclick = () => $("setup").classList.remove("on");
 $("close").onclick = closeStage;
 $("retryCam").onclick = startCamera;
