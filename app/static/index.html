@@ -102,6 +102,16 @@ display:flex;gap:8px;padding:10px;border-radius:999px;background:rgba(255,255,25
 backdrop-filter:blur(22px);box-shadow:0 18px 45px rgba(14,116,233,.22);border:1px solid #DBEAFE!important}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px}
 </style>
+
+<style>
+body{background:linear-gradient(180deg,#F4F2EE,#EEF4FF 55%,#FFF7ED)!important;color:#191919!important}
+h1{background:linear-gradient(90deg,#0A66C2,#6366F1,#EC4899);-webkit-background-clip:text;background-clip:text}
+.card{background:#fff!important;border:1px solid #E0E0E0!important;box-shadow:0 8px 30px rgba(10,102,194,.12)!important}
+.btn{background:linear-gradient(135deg,#0A66C2,#6366F1)!important;box-shadow:0 10px 24px rgba(10,102,194,.30)!important}
+.btn2{background:#fff!important;color:#0A66C2!important;border:1px solid #0A66C2!important}
+.tile{background:#F8FAFF!important;border:1px solid #DBEAFE!important}
+.muted,p,small{color:#444!important}
+</style>
 </head><body><div class="wrap">
 <div class="top"><div class="logo">🤟 ZynSign</div><div class="live">● LIVE SESSION</div></div>
 <h1>HANDS SPEAK.</h1><div class="serif">we translate.</div>
@@ -307,7 +317,6 @@ $("start").onclick=async()=>{
   hands.onResults(r=>{
     if(r.multiHandLandmarks&&r.multiHandLandmarks.length){
       const lm=r.multiHandLandmarks[0];
-      ctx.save();ctx.scale(-1,1);ctx.drawImage(r.image,-640,0,640,480);ctx.restore();
       ctx.strokeStyle="#F59E0B";ctx.lineWidth=4;ctx.setLineDash([14,10]);
       ctx.strokeRect(120,40,400,400);ctx.setLineDash([]);
       ctx.fillStyle="#FDE68A";ctx.font="bold 18px Space Grotesk";
@@ -317,8 +326,16 @@ $("start").onclick=async()=>{
       $("status").textContent="Capturing… hold steady "+Math.min(100,Math.round(stable/60*100))+"%";
     }else{$("status").textContent="No hand seen — show your hands to the camera."}
   });
-  const cam=new Camera($("video"),{onFrame:async()=>{await hands.send({image:$("video")})},width:640,height:480});
-  await cam.start();$("status").textContent="Camera live · start signing.";
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480},audio:false});
+    $("video").srcObject=stream;await $("video").play();
+    $("status").textContent="Camera live · start signing.";
+    const loop=async()=>{
+      ctx.save();ctx.scale(-1,1);ctx.drawImage($("video"),-640,0,640,480);ctx.restore();
+      try{await hands.send({image:$("video")})}catch(e){}
+      requestAnimationFrame(loop);
+    };loop();
+  }catch(e){$("status").textContent="Camera blocked — allow camera permission in browser."}
 };
 let drawing=false,drawOn=false;
 const dc=$("drawCanvas"),dctx=dc.getContext("2d");
@@ -341,12 +358,23 @@ $("stampBtn").onclick=()=>{
   dctx.font="bold 64px Space Grotesk";dctx.fillStyle="#0284C7";
   dctx.fillText(t,40,90);
 };
+let smoothTip=null;
 window.airDraw=lm=>{
-  if(!airOn)return;
+  if(!airOn){smoothTip=null;return}
   const x=(1-lm[8].x)*640,y=lm[8].y*480;
-  if(lastTip){dctx.beginPath();dctx.moveTo(lastTip[0],lastTip[1]);
-    dctx.lineTo(x,y);dctx.stroke();}
-  lastTip=[x,y];
+  if(!smoothTip)smoothTip=[x,y];
+  smoothTip=[smoothTip[0]+(x-smoothTip[0])*.45,smoothTip[1]+(y-smoothTip[1])*.45];
+  if(lastTip){
+    const g=dctx.createLinearGradient(lastTip[0],lastTip[1],smoothTip[0],smoothTip[1]);
+    g.addColorStop(0,"#6366F1");g.addColorStop(.5,"#EC4899");g.addColorStop(1,"#F59E0B");
+    dctx.strokeStyle=g;dctx.lineWidth=7;dctx.lineCap="round";dctx.lineJoin="round";
+    dctx.shadowColor="#EC4899";dctx.shadowBlur=14;
+    dctx.beginPath();dctx.moveTo(lastTip[0],lastTip[1]);
+    const mx=(lastTip[0]+smoothTip[0])/2,my=(lastTip[1]+smoothTip[1])/2;
+    dctx.quadraticCurveTo(lastTip[0],lastTip[1],mx,my);dctx.stroke();
+    dctx.shadowBlur=0;
+  }
+  lastTip=[...smoothTip];
 };
 $("fullCam").onclick=()=>{
   const el=$("drawCanvas").parentElement;
