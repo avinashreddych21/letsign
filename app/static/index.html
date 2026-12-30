@@ -1140,15 +1140,15 @@
           <div id="translatePanel">
             <label for="translateSource" style="font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;">Translate from dataset</label>
             <select id="translateSource">
+              <option value="isign">iSign — Full Sentences (HF Space · Live)</option>
               <option value="isl">Hemg ISL — Letters &amp; Numbers (A–Z, 1–9 · Live)</option>
               <option value="include50">INCLUDE-50 — 50 Moving Words (Live)</option>
-              <option value="isign">iSign / CISLR — Full Sentences (GPU API URL)</option>
             </select>
-            <div id="apiUrlRow">
-              <input id="apiUrlInput" type="url" placeholder="https://your-space.hf.space/translate">
+            <div id="apiUrlRow" class="on">
+              <input id="apiUrlInput" type="url" value="https://avinashreddych21-zynsign-isign.hf.space" placeholder="https://avinashreddych21-zynsign-isign.hf.space">
               <button type="button" id="apiSendBtn" class="mini-btn blue" style="padding:8px 12px;border-radius:8px;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;">Translate</button>
             </div>
-            <div id="translateOut" aria-live="polite">Sign in front of your camera to translate...</div>
+            <div id="translateOut" aria-live="polite">Sign in front of your camera, then click Translate (sends signs to ZynSign iSign Space + voice)...</div>
           </div>
           <p id="tip"></p>
           <p id="state"></p>
@@ -2349,22 +2349,61 @@ $("translateSource").onchange = () => {
   const v = $("translateSource").value;
   $("apiUrlRow").classList.toggle("on", v === "isign");
   wordBuffer = []; wordFrameHistory = [];
-  $("translateOut").textContent = v === "isign" ? "Enter your hosted iSign Space URL above, sign, then click Translate." : "Sign in front of your camera to translate...";
+  $("translateOut").textContent = v === "isign"
+    ? "Sign in front of your camera, then click Translate (sends signs to ZynSign iSign Space + voice)."
+    : "Sign in front of your camera to translate...";
 };
+async function callGradioSpace(baseUrl, frames) {
+  const clean = baseUrl.replace(/\/+$/, "");
+  const ep = `${clean}/gradio_api/call/predict`;
+  const start = await fetch(ep, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ data: [JSON.stringify({ frames })] }),
+  });
+  if (!start.ok) throw new Error(`HTTP ${start.status}`);
+  const { event_id } = await start.json();
+  if (!event_id) throw new Error("Missing event_id from Space");
+  const poll = await fetch(`${ep}/${event_id}`);
+  if (!poll.ok) throw new Error(`HTTP ${poll.status}`);
+  const sse = await poll.text();
+  const lines = sse.split("\n").filter((l) => l.startsWith("data:"));
+  if (!lines.length) throw new Error("Empty response from Space");
+  const parsed = JSON.parse(lines[lines.length - 1].slice(5).trim());
+  return Array.isArray(parsed) ? String(parsed[0] || "") : String(parsed || "");
+}
 $("apiSendBtn").onclick = async () => {
-  const url = ($("apiUrlInput").value || "").trim();
-  if (!url) { $("translateOut").textContent = "Paste your iSign server URL (e.g. https://your-space.hf.space/translate)."; return; }
-  if (wordFrameHistory.length < 4) { $("translateOut").textContent = "Sign in front of the camera for a second first."; return; }
-  $("translateOut").textContent = "Translating...";
+  const rawUrl = ($("apiUrlInput").value || "https://avinashreddych21-zynsign-isign.hf.space").trim();
+  if (wordFrameHistory.length < 4) {
+    $("translateOut").textContent = "Sign in front of the camera for a second first (collected " + wordFrameHistory.length + " frames).";
+    return;
+  }
+  const framesToSend = wordFrameHistory.slice();
+  wordFrameHistory = [];
+  $("translateOut").textContent = `Sending ${framesToSend.length} camera frames to ZynSign iSign Space...`;
   try {
-    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ frames: wordFrameHistory }) });
-    const d = await r.json();
-    const s = d.sentence || "(no output)";
-    $("translateOut").textContent = s;
-    wordFrameHistory = [];
-    if (d.sentence) speak(d.sentence);
-  } catch {
-    $("translateOut").textContent = "Could not reach iSign API URL. Check CORS & server status.";
+    let sentence = "";
+    if (rawUrl.includes(".hf.space") && !rawUrl.endsWith("/translate")) {
+      sentence = await callGradioSpace(rawUrl, framesToSend);
+    } else {
+      const r = await fetch(rawUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ frames: framesToSend }),
+      });
+      const d = await r.json();
+      sentence = d.sentence || "";
+    }
+    const clean = sentence.trim();
+    if (!clean) {
+      $("translateOut").textContent = "(No sentence returned — try signing again.)";
+      return;
+    }
+    translateText = clean;
+    $("translateOut").textContent = clean;
+    speak(clean);
+  } catch (err) {
+    $("translateOut").textContent = "Could not reach ZynSign iSign Space: " + (err?.message || "network error");
   }
 };
 $("setupCancel").onclick = () => $("setup").classList.remove("on");
