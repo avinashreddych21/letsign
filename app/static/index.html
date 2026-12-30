@@ -4,6 +4,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Instrument+Serif:ital@1&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/holistic/holistic.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Space Grotesk',sans-serif;color:#fff;background:linear-gradient(150deg,#17112B,#241447 55%,#0B2B3A);min-height:100vh}
 .wrap{max-width:1180px;margin:auto;padding:26px}
@@ -395,6 +396,8 @@ $("copy").onclick=()=>navigator.clipboard.writeText($("sentence").textContent);
 <section class="card" style="max-width:1180px;margin:20px auto">
 <h2>🤟 Word Signs — Sentence Translation (INCLUDE-50)</h2>
 <p>50 real ISL word signs trained on INCLUDE dataset (IIT/AI4Bharat). Official test accuracy 63.5%. Sign a word, accept it, build your sentence.</p>
+<button class="btn" id="recordWord">🎥 Record word sign (3 sec)</button>
+<div id="wordResult" style="font-size:24px;font-weight:800;margin:10px 0"></div>
 <div id="wordGrid" style="display:flex;flex-wrap:wrap;gap:8px"></div>
 <h3>Your sentence</h3><div id="sentence" style="font-size:28px;font-weight:800">—</div>
 <button class="btn" onclick="speakSentence()">🔊 Speak sentence</button>
@@ -412,5 +415,62 @@ function clearSentence(){sentenceWords=[];
  document.getElementById("sentence").textContent="—";}
 function speakSentence(){const u=new SpeechSynthesisUtterance(sentenceWords.join(" "));
  speechSynthesis.speak(u);}
+</script>
+
+<script>
+let wordsModel=null;
+fetch("/static/words_model.json").then(r=>r.json()).then(m=>wordsModel=m);
+function mlpForward(model,x){
+ let a=x;
+ model.weights.forEach((W,i)=>{
+  const b=model.biases[i],out=new Array(b.length).fill(0);
+  for(let j=0;j<b.length;j++){let sum=b[j];
+   for(let k=0;k<a.length;k++)sum+=a[k]*W[k][j];
+   out[j]=i<model.weights.length-1?Math.max(0,sum):sum;}
+  a=out;});
+ return a;
+}
+document.getElementById("recordWord").onclick=async()=>{
+ const video=document.getElementById("video");
+ const result=document.getElementById("wordResult");
+ if(!video.srcObject){result.textContent="First Start camera above.";return}
+ if(!wordsModel){result.textContent="Word model loading…";return}
+ result.textContent="Recording… sign the word now (3 sec)";
+ const frames=[];
+ const holistic=new Holistic({locateFile:f=>"https://cdn.jsdelivr.net/npm/@mediapipe/holistic/"+f});
+ holistic.setOptions({modelComplexity:1,minDetectionConfidence:.5,minTrackingConfidence:.5});
+ holistic.onResults(r=>{
+  const pts=new Array(75).fill(null).map(()=>[0,0]);
+  const pose=r.poseLandmarks||[];
+  const map=[0,null,12,14,16,11,13,15,24,23,26,28,25,27,5,2,8,7];
+  map.forEach((mi,i)=>{if(mi!==null&&pose[mi])pts[i]=[pose[mi].x,pose[mi].y]});
+  if(pose[11]&&pose[12])pts[1]=[(pose[11].x+pose[12].x)/2,(pose[11].y+pose[12].y)/2];
+  const lh=r.leftHandLandmarks||[],rh=r.rightHandLandmarks||[];
+  lh.forEach((p,i)=>pts[25+i]=[p.x,p.y]);
+  rh.forEach((p,i)=>pts[46+i]=[p.x,p.y]);
+  frames.push(pts.flat());
+ });
+ const t0=Date.now();
+ while(Date.now()-t0<3000){
+  try{await holistic.send({image:video})}catch(e){}
+  await new Promise(r=>setTimeout(r,80));
+ }
+ if(frames.length<5){result.textContent="No pose seen — try again facing camera.";return}
+ const n=frames.length,dim=150;
+ const mean=[],std=[],delta=[],range=[];
+ for(let j=0;j<dim;j++){
+  const col=frames.map(f=>f[j]);
+  const m=col.reduce((a,b)=>a+b,0)/n;
+  mean.push(m);
+  std.push(Math.sqrt(col.reduce((a,b)=>a+(b-m)**2,0)/n));
+  delta.push(col[n-1]-col[0]);
+  range.push(Math.max(...col)-Math.min(...col));
+ }
+ const feat=[...mean,...std,...delta,...range];
+ const scores=mlpForward(wordsModel,feat);
+ const best=scores.indexOf(Math.max(...scores));
+ const word=wordsModel.classes[best];
+ result.innerHTML=`Detected: <b>${word}</b> <button class="btn" onclick="addWordSign('${word}')">✓ Accept</button>`;
+};
 </script>
 </body></html>
