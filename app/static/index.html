@@ -101,7 +101,7 @@ document.getElementById("record").onclick=async()=>{
 const SIGNS="ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789".split("");
 document.getElementById("signGrid").innerHTML=SIGNS.map(x=>
 `<button id="box-${x}" onclick="goFlash('${x}')" style="border:1px solid #E5E7EB;border-radius:18px;padding:12px;text-align:center;background:#fff;cursor:pointer">
-<img src="/static/signs/${x}.webp" style="width:100%;border-radius:14px" onerror="this.style.display='none'">
+<img src="/static/illustrations/${x}.webp" onerror="this.src='/static/signs/${x}.webp'" style="width:100%;border-radius:14px" onerror="this.style.display='none'">
 <b style="font-size:22px">${x}</b><p style="color:#64748B;font-size:13px">Hold both hands like the photo for 2–5 seconds.</p></button>`).join("");
 const FLASH="ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789".split("");let fi=0;
 function showFlash(){const x=FLASH[fi];
