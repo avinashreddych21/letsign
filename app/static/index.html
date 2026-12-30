@@ -229,7 +229,7 @@ $("clear").onclick=()=>{words=[];last="";stable=0;$("sentence").textContent="—
   $("conf").textContent="Waiting…";$("summary").textContent="Session not started yet"};
 const SIGN_LABELS=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ",..."123456789"];
 $("signs").innerHTML=SIGN_LABELS.map(l=>
- `<div class="tile"><img src="/static/signs/${l}.webp" alt="ISL sign ${l}" style="width:100%;border-radius:14px"><div style="font-family:Unbounded;font-size:22px;margin-top:8px">${l}</div><span class="muted">Show this sign</span></div>`).join("");
+ `<div class="tile" style="cursor:pointer" onclick="openSign('${l}')"><img src="/static/signs/${l}.webp" alt="ISL sign ${l}" style="width:100%;border-radius:14px"><div style="font-family:Unbounded;font-size:22px;margin-top:8px">${l}</div><span class="muted">Tap to see how</span></div>`).join("");
 $("space").onclick=()=>{words.push(" ");$("sentence").textContent=words.join("")};
 $("back").onclick=()=>{words.pop();$("sentence").textContent=words.join("")||"—"};
 const PRESETS=["HELLO","THANK YOU","PLEASE HELP ME","I NEED WATER","GOOD MORNING","HOW ARE YOU","MY NAME IS AVINASH","SEE YOU TOMORROW"];
