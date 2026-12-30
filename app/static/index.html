@@ -965,7 +965,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
             Start Signing
           </button>
-          <button id="startWords" class="btn-outline" type="button">Learn Words (50)</button>
+          <button id="startWords" class="btn-outline" type="button">Learn Words (263)</button>
           <button id="startTranslate" class="btn-outline" type="button">Live Translate</button>
           <button id="startQuiz" class="btn-outline" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
@@ -1170,10 +1170,13 @@
         <div class="boxes-grid" id="numberBoxes"></div>
       </section>
 
-      <section class="boxes-section" id="wordChipsWrap" style="display:none;" aria-label="50 ISL words">
+      <section class="boxes-section" id="wordChipsWrap" style="display:none;" aria-label="263 ISL words">
         <div class="boxes-head">
-          <h2>50 ISL Words (INCLUDE-50)</h2>
-          <span style="font-size:12.5px;color:var(--mute);">Matched: <b id="wordDoneCount">0</b>/50</span>
+          <h2>All 263 ISL Words (INCLUDE-263)</h2>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <input id="wordFilterInput" type="search" placeholder="Search 263 words..." style="padding:7px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg-card);color:var(--ink);font-size:13px;min-width:210px;">
+            <span style="font-size:12.5px;color:var(--mute);">Practiced: <b id="wordDoneCount">0</b>/263</span>
+          </div>
         </div>
         <div class="word-chips-grid" id="wordChipsGrid"></div>
       </section>
@@ -1320,6 +1323,7 @@ const alphabet = new AlphabetModel(), numbers = new AlphabetModel();
 let islModel = null;
 let wordModel = null;
 let wordDemos = null;
+let allWordLabels = [];
 let wordBuffer = [];
 let wordFrameHistory = [];
 let demoPlaying = true, demoSpeed = 1, demoPhase = 0;
@@ -1424,10 +1428,14 @@ const dataReady = Promise.all([
   }).catch(() => { islModel = null; }),
   download("/static/include50_model.json", 1.5e6).then((b) => {
     wordModel = JSON.parse(new TextDecoder().decode(b));
+    if (!allWordLabels.length) allWordLabels = [...wordModel.labels];
     buildWordChips();
   }).catch(() => { wordModel = null; }),
-  download("/static/include50_demos.json", 4.5e5).then((b) => {
-    wordDemos = JSON.parse(new TextDecoder().decode(b)).demos || {};
+  download("/static/include263_demos.json", 1.9e6).then((b) => {
+    const d = JSON.parse(new TextDecoder().decode(b));
+    wordDemos = d.demos || {};
+    allWordLabels = d.labels || Object.keys(wordDemos);
+    buildWordChips();
   }).catch(() => { wordDemos = null; }),
 ]);
 
@@ -1484,11 +1492,12 @@ const saveWords = () => { try { localStorage.setItem(WORDS_KEY, JSON.stringify([
 
 const game = { mode: "learn", index: 0, wordIdx: 0, quiz: [], quizAt: 0, hinted: new Set(), skipped: new Set(), isHint: false, spell: { word: "", at: 0 }, rightAt: 0, wrongMsg: "" };
 const target = () => {
-  if (game.mode === "word") return wordModel?.labels[game.wordIdx] || "Hello";
+  if (game.mode === "word") return allWordLabels[game.wordIdx] || wordModel?.labels[game.wordIdx] || "Hello";
   if (game.mode === "quiz") return game.quiz[game.quizAt];
   if (game.mode === "spell") return game.spell.word[game.spell.at];
   return DECK[game.index];
 };
+const isLiveWord = (w) => !!(wordModel && wordModel.labels.includes(w));
 
 function normHandArr(h) {
   const wx = h[0].x, wy = h[0].y;
@@ -1551,19 +1560,25 @@ function predictWordSeq() {
   return { ...res, top3 };
 }
 function buildWordChips() {
-  if (!wordModel) return;
+  const list = allWordLabels.length ? allWordLabels : (wordModel?.labels || []);
+  if (!list.length) return;
   const grid = $("wordChipsGrid"); if (!grid) return;
+  const q = ($("wordFilterInput")?.value || "").trim().toLowerCase();
   grid.innerHTML = "";
-  wordModel.labels.forEach((w, i) => {
+  list.forEach((w, i) => {
+    if (q && !w.toLowerCase().includes(q)) return;
     const b = document.createElement("button");
     b.type = "button";
+    const liveDot = isLiveWord(w) ? " ●" : "";
     b.className = `word-chip ${game.mode === "word" && game.wordIdx === i ? "now" : ""} ${learnedWords.has(w) ? "done" : ""}`;
-    b.textContent = w;
+    b.title = isLiveWord(w) ? "Live camera check + Motion demo" : "Animated motion demo";
+    b.textContent = w + liveDot;
     b.onclick = () => goWord(i);
     grid.append(b);
   });
   const wc = $("wordDoneCount"); if (wc) wc.textContent = String(learnedWords.size);
 }
+if ($("wordFilterInput")) $("wordFilterInput").addEventListener("input", buildWordChips);
 
 function button(label, onClick, isMain = false, disabled = false) {
   const b = document.createElement("button");
@@ -1621,22 +1636,25 @@ function render() {
   card.classList.toggle("wrong", !game.rightAt && !!game.wrongMsg);
 
   if (game.mode === "word") {
-    const total = wordModel?.labels.length || 50;
+    const total = allWordLabels.length || wordModel?.labels.length || 263;
+    const live = isLiveWord(letter);
     $("where").textContent = `Word ${game.wordIdx + 1} of ${total}`;
     $("letterText").textContent = letter;
-    $("kindTag").textContent = "ISL Word";
+    $("kindTag").textContent = live ? "Live Check" : "Motion Demo";
     $("picWrap").classList.add("none");
     $("wordDemoWrap").classList.add("on");
     $("demoYtLink").href = `https://www.youtube.com/results?search_query=${encodeURIComponent(letter + " Indian Sign Language ISLRTC")}`;
-    $("tip").textContent = WORD_GUIDES[letter] || `Watch the motion demo above and copy "${letter}" in front of your camera.`;
+    $("tip").textContent = WORD_GUIDES[letter] || `Watch the animated motion demo above and copy "${letter}".`;
     $("state").textContent = game.rightAt
       ? `Correct! "${letter}" — pronounced aloud!`
-      : game.wrongMsg || (learnedWords.has(letter) ? "Matched! Press Next or practice again." : "Watch the demo above, then perform the sign.");
-    buttons.append(
+      : game.wrongMsg || (learnedWords.has(letter) ? "Practiced! Press Next or choose another word." : live ? "Watch the demo above, then perform the sign for live checking." : "Watch the demo & copy it (click Mark Practiced when done).");
+    const btns = [
       button("Prev", () => goWord((game.wordIdx - 1 + total) % total)),
       button("🔊 Hear Word", () => speak(letter)),
-      button("Next", () => goWord((game.wordIdx + 1) % total), true)
-    );
+    ];
+    if (!live) btns.push(button("✓ Mark Practiced", () => gotIt(performance.now())));
+    btns.push(button("Next", () => goWord((game.wordIdx + 1) % total), true));
+    buttons.append(...btns);
   } else if (game.mode === "translate") {
     $("where").textContent = "Live Translate";
     $("letterText").textContent = "Translate";
@@ -1782,7 +1800,7 @@ function gotIt(now) {
     saveWords();
     speak(w);
     render();
-    setTimeout(() => { if (game.mode === "word" && game.rightAt === now) goWord((game.wordIdx + 1) % (wordModel?.labels.length || 50)); }, 1200);
+    setTimeout(() => { if (game.mode === "word" && game.rightAt === now) goWord((game.wordIdx + 1) % (allWordLabels.length || 263)); }, 1200);
     return;
   }
   if (game.mode === "spell") {
@@ -1857,14 +1875,15 @@ function updateRead(result, now) {
   const activeMode = game.mode === "learn" || game.mode === "quiz" || game.mode === "word" || game.mode === "translate" || (game.mode === "spell" && game.spell.at < game.spell.word.length);
   if (!activeMode || now - read.firstSeen < SETTLE_MS || game.rightAt) return;
 
-  // Live Word Studio (INCLUDE-50 animated demo + Correct/Wrong + Pronounce aloud!)
+  // Live Word Studio (animated demo for all 263 words; live Correct/Wrong check for the 50 INCLUDE-50 live words!)
   if (game.mode === "word") {
+    const goal = target();
+    if (!isLiveWord(goal)) return;
     pushWordFrame(result.landmarks);
     $("motionCount").textContent = `${wordBuffer.length} / 30`;
     $("motionBar").style.width = `${Math.round((wordBuffer.length / 30) * 100)}%`;
     const wp = predictWordSeq();
     if (wp && wordBuffer.length >= 24) {
-      const goal = target();
       const matched = wp.top3.find((r) => r.label === goal && r.conf >= 0.25);
       if (matched) {
         gotIt(now);
