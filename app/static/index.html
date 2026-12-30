@@ -754,9 +754,9 @@ async function setupTracking() {
     baseOptions: { modelAssetBuffer: buffer, delegate },
     runningMode: "VIDEO",
     numHands: 2,
-    minHandDetectionConfidence: 0.5,
-    minHandPresenceConfidence: 0.6,
-    minTrackingConfidence: 0.6,
+    minHandDetectionConfidence: 0.35,
+    minHandPresenceConfidence: 0.4,
+    minTrackingConfidence: 0.4,
   });
   try { landmarker = await HandLandmarker.createFromOptions(files, options("GPU")); }
   catch { landmarker = await HandLandmarker.createFromOptions(files, options("CPU")); }
@@ -845,9 +845,9 @@ function go(i) {
 }
 
 function isShaking(now) {
-  const run = read.trail.filter((q) => now - q.t < 1600);
-  if (run.length < 8) return false;
-  const palm = run.reduce((sum, q) => sum + q.size, 0) / run.length, need = palm * 0.16;
+  const run = read.trail.filter((q) => now - q.t < 1800);
+  if (run.length < 5) return false;
+  const palm = run.reduce((sum, q) => sum + q.size, 0) / run.length, need = palm * 0.12;
   let turns = 0, dir = 0, ext = run[0].tips[4][0];
   for (const q of run) {
     const x = q.tips[4][0];
@@ -855,7 +855,7 @@ function isShaking(now) {
     else if ((x - ext) * dir > 0) ext = x;
     else if ((ext - x) * dir > need) { turns++; dir = -dir; ext = x; }
   }
-  return turns >= 2;
+  return turns >= 1;
 }
 
 function reset() {
@@ -885,7 +885,7 @@ function gotIt(now) {
 
 // ---------- reading the hand ----------
 const read = { hand: null, hands: [], history: [], shown: null, hold: null, trail: [], air: null, airCooldown: 0, firstSeen: 0 };
-const HOLD_MS = 500, SETTLE_MS = 500;
+const HOLD_MS = 260, SETTLE_MS = 220;
 const AIR_LETTERS = [
   { letter: "Z", tip: 8, shape: "isPoint", limit: 0.17, ownLimit: 0.2 },
   { letter: "J", tip: 20, shape: "isPinky", limit: 0.13, ownLimit: 0.18 },
@@ -975,6 +975,7 @@ function updateRead(result, now) {
   const goal = target();
 
   // Primary classifier: trained 2-hand ISL neural network (99.84% val accuracy, all 35 ISL classes 1-9 & A-Z)
+  // Tuned for effortless real-world webcam detection across natural hand angle/lighting variations.
   let still = "?";
   let liveConf = 0;
   if (islModel && result.landmarks?.length) {
@@ -983,9 +984,17 @@ function updateRead(result, now) {
       liveConf = pred.conf;
       const goalIdx = islModel.labels.indexOf(goal);
       const goalProb = goalIdx >= 0 ? pred.probs[goalIdx] : 0;
-      if (goal !== "10" && ((pred.label === goal && pred.conf >= 0.42) || goalProb >= 0.48)) {
+      // Check if goal is in top-3 candidates so natural human pose variance still detects smoothly
+      let rank = 1;
+      if (goalIdx >= 0) {
+        for (let i = 0; i < pred.probs.length; i++) {
+          if (pred.probs[i] > goalProb) rank++;
+        }
+      }
+      if (goal !== "10" && ((pred.label === goal && pred.conf >= 0.22) || goalProb >= 0.24 || (rank <= 3 && goalProb >= 0.14))) {
         still = goal;
-      } else if (pred.conf >= 0.40) {
+        liveConf = Math.max(pred.conf, goalProb);
+      } else if (pred.conf >= 0.28) {
         still = pred.label;
       }
     }
@@ -997,21 +1006,21 @@ function updateRead(result, now) {
       const d = Math.min(a[k] ?? Infinity, b[k] ?? Infinity);
       if (k === goal) goalD = d; else if (d < bestD) { bestD = d; best = k; }
     }
-    still = goalD < 2 && goalD <= bestD * 1.2 ? goal : bestD < 1.8 ? ({ J: "I", Z: "?" }[best] || best) : "?";
+    still = goalD < 2.6 && goalD <= bestD * 1.45 ? goal : bestD < 2.2 ? ({ J: "I", Z: "?" }[best] || best) : "?";
   }
 
   read.history.push(still);
-  if (read.history.length > 6) read.history.shift();
+  if (read.history.length > 4) read.history.shift();
   const counts = {};
   for (const l of read.history) counts[l] = (counts[l] || 0) + 1;
   const [letter, votes] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-  if (votes >= 4) read.shown = { letter, conf: liveConf };
+  if (votes >= 2) read.shown = { letter, conf: liveConf };
 
   // Update live status line cleanly so the user sees what the ISL model reads
   if (!game.rightAt && read.shown?.letter) {
     const pct = liveConf ? ` (${Math.round(liveConf * 100)}%)` : "";
     $("state").textContent = read.shown.letter === goal
-      ? `Detected: ${read.shown.letter}${pct} — hold still!`
+      ? `Detected: ${read.shown.letter}${pct} — nice!`
       : `Detected: ${read.shown.letter}${pct} — try signing ${goal}`;
   }
 
@@ -1020,8 +1029,8 @@ function updateRead(result, now) {
     return;
   }
 
-  const recent = read.trail.slice(-4);
-  const isMoving = recent.length === 4 && distance(recent[0].tips.c, recent[3].tips.c) / ((recent[3].t - recent[0].t) / 1000 || 1) > size * 1.8;
+  const recent = read.trail.slice(-3);
+  const isMoving = recent.length === 3 && distance(recent[0].tips.c, recent[2].tips.c) / ((recent[2].t - recent[0].t) / 1000 || 1) > size * 2.8;
   if (read.shown?.letter !== goal) { read.hold = null; return; }
   if (!read.hold || isMoving) read.hold = { since: now };
   else if (now - read.hold.since >= HOLD_MS) gotIt(now);
