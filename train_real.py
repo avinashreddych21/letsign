@@ -11,7 +11,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
 
-LABELS=[chr(65+i) for i in range(26)]+[str(i) for i in range(1,10)]
+LABELS=[str(i) for i in range(1,10)]+[chr(65+i) for i in range(26)]
 def main(path):
     t=pq.read_table(path); imgs=t["image"].to_pylist(); y=np.array(t["label"].to_pylist())
     X=np.zeros((len(imgs),1024),dtype=np.float32)
