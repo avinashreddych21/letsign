@@ -33,9 +33,9 @@ small{letter-spacing:2px;font-weight:700}.muted{color:#94A3B8}
 <div class="top"><div class="logo">🤟 ZynSign</div><div class="live">● LIVE SESSION</div></div>
 <h1>HANDS SPEAK.</h1><div class="serif">we translate.</div>
 <p class="sub">Show your sign to the camera — get text and voice. Meeting captions and AI summary included.</p>
-<div class="grid">
+<div class="grid" id="translate">
 <section class="card cam"><small style="color:#7DD3FC">CAMERA · AI TRACKING</small>
-<video id="video" playsinline autoplay muted></video>
+<video id="video" playsinline autoplay muted style="display:none"></video>
 <canvas id="canvas" width="640" height="480"></canvas>
 <p class="muted" id="status">Start the camera and show both hands clearly.</p>
 <div class="row"><button class="btn" id="start">Start camera</button>
@@ -45,7 +45,10 @@ small{letter-spacing:2px;font-weight:700}.muted{color:#94A3B8}
 <div class="big" id="sentence">—</div>
 <span class="pill" id="conf">Waiting…</span>
 <div class="row"><button class="btn" id="speak">▶ Speak aloud</button>
-<button class="btn btn2" id="clear">Clear</button></div></section>
+<button class="btn btn2" id="space">Space</button>
+<button class="btn btn2" id="back">⌫ Letter</button>
+<button class="btn btn2" id="clear">Clear</button></div>
+<p class="muted" style="color:#6B7280">Sentences: sign letters one by one to spell words, tap Space between words, then Speak aloud. Example: H-E-L-L-O, Space, W-O-R-L-D.</p></section>
 <section class="card meet"><small style="color:#FBCFE8">AI MEETING SUMMARY</small>
 <div class="serif" style="font-size:30px;color:#fff" id="summary">Session not started yet</div>
 <p style="color:#FDE68A">Captions · Transcript · Share link</p>
@@ -56,11 +59,23 @@ small{letter-spacing:2px;font-weight:700}.muted{color:#94A3B8}
 <div class="tile">💬<br><b>Daily</b><br><span class="muted">Hello · Thanks · Water</span></div>
 <div class="tile">🎙️<br><b>Voice</b><br><span class="muted">Speak aloud</span></div>
 <div class="tile">📝<br><b>Notes</b><br><span class="muted">AI summary</span></div></div>
-<section class="card cam" style="margin-top:18px">
+<section class="card cam" style="margin-top:18px" id="signsSection">
 <small style="color:#7DD3FC">SIGNS YOU CAN SHOW</small>
 <p class="muted">Hold one sign steady inside the camera frame. The letter appears when capture is stable.</p>
 <div class="tiles" id="signs"></div></section>
-<nav class="nav"><span>🏠 Home</span><span style="color:#C4B5FD"><b>📷 Translate</b></span><span>🤝 Meeting</span><span>📚 Learn</span><span>👤 Profile</span></nav>
+<section class="card cam" style="margin-top:18px" id="sentences">
+<small style="color:#7DD3FC">SENTENCES</small>
+<p class="muted">Tap a sentence to load it, or spell your own with signs above.</p>
+<div class="tiles" id="presetSentences"></div></section>
+<section class="card cam" style="margin-top:18px" id="history">
+<small style="color:#7DD3FC">HISTORY</small>
+<div id="historyList"><p class="muted">No translations yet. Your sentences will appear here.</p></div></section>
+<nav class="nav" id="appNav">
+<button class="btn" data-go="top">🏠 Home</button>
+<button class="btn" data-go="translate">📷 Translate</button>
+<button class="btn btn2" data-go="signsSection">🤟 Signs</button>
+<button class="btn btn2" data-go="sentences">💬 Sentences</button>
+<button class="btn btn2" data-go="history">🕘 History</button></nav>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -68,8 +83,8 @@ let words=[],last="",stable=0;
 function addWord(w,conf){
   $("conf").textContent=Math.round(conf*100)+"% match · "+w;
   if(w===last){stable++}else{last=w;stable=1}
-  if(stable===12 && words[words.length-1]!==w){
-    words.push(w);$("sentence").textContent=words.join(" ");
+  if(stable===12 && w.length===1 && words[words.length-1]!==w){
+    words.push(w);$("sentence").textContent=words.join("");
     $("summary").textContent=words.length+" signs · transcript ready";
   }
 }
@@ -98,8 +113,24 @@ function classifyImage(){
   }
   return [best,Math.max(.5,1-bd/60)];
 }
+const PATTERNS={A:[0,0,0,0,0],B:[0,1,1,1,1],D:[0,1,0,0,0],F:[0,0,1,1,1],
+G:[1,1,0,0,0],H:[0,1,1,0,0],I:[0,0,0,0,1],L:[1,1,0,0,0],U:[0,1,1,0,0],
+V:[0,1,1,0,0],W:[0,1,1,1,0],Y:[1,0,0,0,1],"1":[0,1,0,0,0],"2":[0,1,1,0,0],
+"3":[0,1,1,1,0],"4":[0,1,1,1,1],"5":[1,1,1,1,1]};
+function classifyLandmarks(lm){
+  const f=fingers(lm).map(x=>x?1:0);
+  let best=null,bd=9;
+  for(const [label,pat] of Object.entries(PATTERNS)){
+    let d=0;for(let i=0;i<5;i++)d+=Math.abs(f[i]-pat[i]);
+    if(d<bd){bd=d;best=label}
+  }
+  return bd<=1?[best,1-bd*0.15]:null;
+}
 function classify(lm){
-  const m=classifyImage();if(m)return m;
+  const lmResult=classifyLandmarks(lm);
+  if(lmResult)return lmResult;
+  const m=classifyImage();if(m&&m[1]>0.72)return m;
+  return ["— hold sign steady",0.4];
   const f=fingers(lm),n=f.filter(Boolean).length;
   if(f[1]&&f[4]&&!f[2]&&!f[3])return["I love you",.9];
   if(n===5)return["Hello",.88];
@@ -146,6 +177,32 @@ $("clear").onclick=()=>{words=[];last="";stable=0;$("sentence").textContent="—
   $("conf").textContent="Waiting…";$("summary").textContent="Session not started yet"};
 const SIGN_LABELS=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ",..."123456789"];
 $("signs").innerHTML=SIGN_LABELS.map(l=>
- `<div class="tile"><div style="font-family:Unbounded;font-size:24px">${l}</div><span class="muted">ISL ${isNaN(l)?"letter":"number"}</span></div>`).join("");
+ `<div class="tile"><img src="/static/signs/${l}.webp" alt="ISL sign ${l}" style="width:100%;border-radius:14px"><div style="font-family:Unbounded;font-size:22px;margin-top:8px">${l}</div><span class="muted">Show this sign</span></div>`).join("");
+$("space").onclick=()=>{words.push(" ");$("sentence").textContent=words.join("")};
+$("back").onclick=()=>{words.pop();$("sentence").textContent=words.join("")||"—"};
+const PRESETS=["HELLO","THANK YOU","PLEASE HELP ME","I NEED WATER","GOOD MORNING","HOW ARE YOU","MY NAME IS AVINASH","SEE YOU TOMORROW"];
+$("presetSentences").innerHTML=PRESETS.map(t=>
+ `<button class="tile" style="color:#fff;font-family:inherit;cursor:pointer" onclick="loadSentence('${t}')"><b>${t}</b></button>`).join("");
+window.loadSentence=t=>{words=[...t];$("sentence").textContent=t;saveHistory(t);
+  document.getElementById("translate").scrollIntoView({behavior:"smooth"})};
+function saveHistory(t){
+  if(!t||t==="—")return;
+  const h=JSON.parse(localStorage.getItem("zynsign-history")||"[]");
+  if(h[0]!==t)h.unshift(t);
+  localStorage.setItem("zynsign-history",JSON.stringify(h.slice(0,10)));renderHistory();
+}
+function renderHistory(){
+  const h=JSON.parse(localStorage.getItem("zynsign-history")||"[]");
+  $("historyList").innerHTML=h.length?h.map(t=>
+   `<div class="tile" style="text-align:left;margin-top:10px"><b>${t}</b></div>`).join("")
+   :'<p class="muted">No translations yet. Your sentences will appear here.</p>';
+}
+renderHistory();
+document.querySelectorAll("#appNav button").forEach(b=>b.onclick=()=>{
+  const id=b.dataset.go;
+  if(id==="top")window.scrollTo({top:0,behavior:"smooth"});
+  else document.getElementById(id).scrollIntoView({behavior:"smooth"});
+});
+$("speak").addEventListener("click",()=>saveHistory($("sentence").textContent));
 $("copy").onclick=()=>navigator.clipboard.writeText($("sentence").textContent);
 </script></body></html>
