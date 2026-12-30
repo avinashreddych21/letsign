@@ -113,6 +113,11 @@ h1{background:linear-gradient(90deg,#0A66C2,#6366F1,#EC4899);-webkit-background-
 .tile{background:#F8FAFF!important;border:1px solid #DBEAFE!important}
 .muted,p,small{color:#444!important}
 </style>
+
+<style>
+.cam{max-width:760px;margin:0 auto}
+.grid{grid-template-columns:1fr!important;max-width:900px;margin:auto}
+</style>
 </head><body><div class="wrap">
 <div class="top"><div class="logo">🤟 ZynSign</div><div class="live">● LIVE SESSION</div></div>
 <h1>HANDS SPEAK.</h1><div class="serif">we translate.</div>
@@ -162,6 +167,16 @@ h1{background:linear-gradient(90deg,#0A66C2,#6366F1,#EC4899);-webkit-background-
 <small style="color:#7DD3FC">SENTENCES</small>
 <p class="muted">Tap a sentence to load it, or spell your own with signs above.</p>
 <div class="tiles" id="presetSentences"></div></section>
+<section class="card" style="margin:20px 0">
+<h2>🤟 Word Signs — Sentence Translation (INCLUDE-50)</h2>
+<p>50 real ISL word signs trained on INCLUDE dataset (IIT/AI4Bharat). Official test accuracy 63.5%. Sign a word, accept it, build your sentence.</p>
+<button class="btn" id="recordWord">🎥 Record word sign (3 sec)</button>
+<div id="wordResult" style="font-size:24px;font-weight:800;margin:10px 0"></div>
+<div id="wordGrid" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+<h3>Your sentence</h3><div id="sentence" style="font-size:28px;font-weight:800">—</div>
+<button class="btn" onclick="speakSentence()">🔊 Speak sentence</button>
+<button class="btn btn2" onclick="clearSentence()">Clear</button>
+</section>
 <section class="card cam" style="margin-top:18px" id="history">
 <small style="color:#7DD3FC">HISTORY</small>
 <div id="historyList"><p class="muted">No translations yet. Your sentences will appear here.</p></div></section>
@@ -393,16 +408,6 @@ $("rejectSign").onclick=()=>{
 $("speak").addEventListener("click",()=>saveHistory($("sentence").textContent));
 $("copy").onclick=()=>navigator.clipboard.writeText($("sentence").textContent);
 </script>
-<section class="card" style="max-width:1180px;margin:20px auto">
-<h2>🤟 Word Signs — Sentence Translation (INCLUDE-50)</h2>
-<p>50 real ISL word signs trained on INCLUDE dataset (IIT/AI4Bharat). Official test accuracy 63.5%. Sign a word, accept it, build your sentence.</p>
-<button class="btn" id="recordWord">🎥 Record word sign (3 sec)</button>
-<div id="wordResult" style="font-size:24px;font-weight:800;margin:10px 0"></div>
-<div id="wordGrid" style="display:flex;flex-wrap:wrap;gap:8px"></div>
-<h3>Your sentence</h3><div id="sentence" style="font-size:28px;font-weight:800">—</div>
-<button class="btn" onclick="speakSentence()">🔊 Speak sentence</button>
-<button class="btn btn2" onclick="clearSentence()">Clear</button>
-</section>
 <script>
 let sentenceWords=[];
 fetch("/static/words_model.json").then(r=>r.json()).then(m=>{
