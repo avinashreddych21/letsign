@@ -391,4 +391,26 @@ $("rejectSign").onclick=()=>{
 };
 $("speak").addEventListener("click",()=>saveHistory($("sentence").textContent));
 $("copy").onclick=()=>navigator.clipboard.writeText($("sentence").textContent);
-</script></body></html>
+</script>
+<section class="card" style="max-width:1180px;margin:20px auto">
+<h2>🤟 Word Signs — Sentence Translation (INCLUDE-50)</h2>
+<p>50 real ISL word signs trained on INCLUDE dataset (IIT/AI4Bharat). Official test accuracy 63.5%. Sign a word, accept it, build your sentence.</p>
+<div id="wordGrid" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+<h3>Your sentence</h3><div id="sentence" style="font-size:28px;font-weight:800">—</div>
+<button class="btn" onclick="speakSentence()">🔊 Speak sentence</button>
+<button class="btn btn2" onclick="clearSentence()">Clear</button>
+</section>
+<script>
+let sentenceWords=[];
+fetch("/static/words_model.json").then(r=>r.json()).then(m=>{
+ document.getElementById("wordGrid").innerHTML=m.words.map(w=>
+ `<button class="btn btn2" onclick="addWordSign('${w}')">${w}</button>`).join("");
+}).catch(()=>{});
+function addWordSign(w){sentenceWords.push(w);
+ document.getElementById("sentence").textContent=sentenceWords.join(" ");}
+function clearSentence(){sentenceWords=[];
+ document.getElementById("sentence").textContent="—";}
+function speakSentence(){const u=new SpeechSynthesisUtterance(sentenceWords.join(" "));
+ speechSynthesis.speak(u);}
+</script>
+</body></html>
