@@ -1363,6 +1363,8 @@ let allWordLabels = [];
 let wordBuffer = [];
 let wordLastPush = 0;
 let wordHits = 0;
+let wordSameLabel = "";
+let wordSameCount = 0;
 let wordFrameHistory = [];
 let demoPlaying = true, demoSpeed = 1, demoPhase = 0;
 let translateText = "", lastTransTok = "", lastTransAt = 0;
@@ -1870,7 +1872,7 @@ function render() {
 }
 
 function go(i) { game.mode = "learn"; game.index = Math.max(0, Math.min(LAST, i)); reset(); render(); }
-function goWord(i) { game.mode = "word"; game.wordIdx = i; wordBuffer = []; wordHits = 0; demoPhase = 0; reset(); render(); }
+function goWord(i) { game.mode = "word"; game.wordIdx = i; wordBuffer = []; wordHits = 0; wordSameLabel = ""; wordSameCount = 0; demoPhase = 0; reset(); render(); }
 function goTranslate() { game.mode = "translate"; wordBuffer = []; reset(); render(); }
 function startQuiz() { game.mode = "quiz"; game.quiz = shuffle(DECK.filter(hasData)); game.quizAt = 0; game.hinted = new Set(); game.skipped = new Set(); reset(); render(); }
 function nextQuiz() { game.quizAt++; reset(); if (game.quizAt >= game.quiz.length) game.mode = "done"; render(); }
@@ -2035,13 +2037,18 @@ function updateRead(result, now) {
     $("motionBar").style.width = `${Math.round((wordBuffer.length / 30) * 100)}%`;
     if (!pushed) return;
     const wp = predictWordSeq();
-    if (wp && wordBuffer.length >= 12) {
+    if (wp && wordBuffer.length >= 10) {
       const allowed = acceptedWordSet(goal);
       const bestAllowed = wp.top3.find((r) => allowed.has(r.label));
+      // Count consecutive detections of the same hand movement
+      if (wp.label === wordSameLabel && wp.motion >= 0.08) wordSameCount++;
+      else if (wp.motion >= 0.08) { wordSameLabel = wp.label; wordSameCount = 1; }
+      else { wordSameCount = 0; }
+
       const matched =
         allowed.has(wp.label) ||
         (bestAllowed && bestAllowed.conf >= 0.12) ||
-        (wp.motion >= 0.35 && wordBuffer.length >= 20);
+        wordSameCount >= 5;
       if (matched) {
         game.wrongMsg = "";
         card.classList.remove("wrong");
@@ -2049,7 +2056,9 @@ function updateRead(result, now) {
       } else {
         game.wrongMsg = "";
         card.classList.remove("wrong");
-        $("state").textContent = `Keep signing "${goal}" like the video... (${wordBuffer.length}/30)`;
+        $("state").textContent = wordSameCount > 0
+          ? `Repeating movement (${wordSameCount}/5) — keep signing "${goal}"...`
+          : `Keep signing "${goal}" like the video... (${wordBuffer.length}/30)`;
       }
     }
     return;
