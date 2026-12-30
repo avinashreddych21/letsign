@@ -117,11 +117,11 @@ hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.6,minT
 const CONN=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 hands.onResults(r=>{const c=document.getElementById("overlay"),ctx=c.getContext("2d");
  c.width=video.videoWidth||960;c.height=video.videoHeight||600;
- ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle="#fff";ctx.fillStyle="#fff";ctx.lineWidth=4;
+ ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle="#fff";ctx.fillStyle="#fff";ctx.lineWidth=7;ctx.shadowColor="#fff";ctx.shadowBlur=12;
  (r.multiHandLandmarks||[]).forEach(lm=>{
   CONN.forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(lm[a].x*c.width,lm[a].y*c.height);
    ctx.lineTo(lm[b].x*c.width,lm[b].y*c.height);ctx.stroke()});
-  lm.forEach(p=>{ctx.beginPath();ctx.arc(p.x*c.width,p.y*c.height,6,0,7);ctx.fill()})});if(window.detectLetter)detectLetter(r)});
+  lm.forEach(p=>{ctx.beginPath();ctx.arc(p.x*c.width,p.y*c.height,9,0,7);ctx.fill()})});if(window.detectLetter)detectLetter(r)});
 setInterval(async()=>{if(video.srcObject&&video.readyState>=2){try{await hands.send({image:video})}catch(e){}}},120);
 let letterModel=null;
 fetch("/static/model.json").then(r=>r.json()).then(m=>letterModel=m);
