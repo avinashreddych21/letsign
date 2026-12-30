@@ -1577,17 +1577,16 @@ function pushWordFrame(marks) {
   wordBuffer.push(frame);
   if (wordBuffer.length > 30) wordBuffer.shift();
 }
-function predictWordSeq() {
-  if (!wordModel || wordBuffer.length < 20) return null;
-  const T = wordBuffer.length, feat = new Float32Array(252);
-  for (let t = 0; t < T; t++) for (let d = 0; d < 84; d++) feat[d] += wordBuffer[t][d];
+function scoreWordBuffer(buf) {
+  const T = buf.length, feat = new Float32Array(252);
+  for (let t = 0; t < T; t++) for (let d = 0; d < 84; d++) feat[d] += buf[t][d];
   for (let d = 0; d < 84; d++) feat[d] /= T;
-  for (let t = 0; t < T; t++) for (let d = 0; d < 84; d++) { const e = wordBuffer[t][d] - feat[d]; feat[84 + d] += e * e; }
+  for (let t = 0; t < T; t++) for (let d = 0; d < 84; d++) { const e = buf[t][d] - feat[d]; feat[84 + d] += e * e; }
   for (let d = 0; d < 84; d++) feat[84 + d] = Math.sqrt(feat[84 + d] / T);
   const win = Math.min(6, Math.floor(T / 2));
   for (let d = 0; d < 84; d++) {
     let s0 = 0, s1 = 0;
-    for (let k = 0; k < win; k++) { s0 += wordBuffer[k][d]; s1 += wordBuffer[T - 1 - k][d]; }
+    for (let k = 0; k < win; k++) { s0 += buf[k][d]; s1 += buf[T - 1 - k][d]; }
     feat[168 + d] = (s1 - s0) / win;
   }
   const { mean, std } = wordModel;
@@ -1595,6 +1594,39 @@ function predictWordSeq() {
   const res = runMLP(wordModel, feat);
   const top3 = Array.from(res.probs).map((p, i) => ({ label: wordModel.labels[i], conf: p })).sort((a, b) => b.conf - a.conf).slice(0, 3);
   return { ...res, top3 };
+}
+function mirrorWordBuffer(buf) {
+  return buf.map((f) => {
+    const out = new Float32Array(84);
+    let h2Sum = 0; for (let i = 42; i < 84; i++) h2Sum += Math.abs(f[i]);
+    if (h2Sum > 0.01) {
+      for (let i = 0; i < 21; i++) {
+        out[i * 2] = -f[42 + i * 2]; out[i * 2 + 1] = f[42 + i * 2 + 1];
+        out[42 + i * 2] = -f[i * 2]; out[42 + i * 2 + 1] = f[i * 2 + 1];
+      }
+    } else {
+      for (let i = 0; i < 21; i++) {
+        out[i * 2] = -f[i * 2]; out[i * 2 + 1] = f[i * 2 + 1];
+      }
+    }
+    return out;
+  });
+}
+function predictWordSeq() {
+  if (!wordModel || wordBuffer.length < 18) return null;
+  // Evaluate BOTH normal and mirrored hand movements (fixes inverted laptop camera motion!)
+  const p1 = scoreWordBuffer(wordBuffer);
+  const p2 = scoreWordBuffer(mirrorWordBuffer(wordBuffer));
+  const best = p2.conf > p1.conf ? p2 : p1;
+  // Also track live hand movement energy so we can give clear feedback if user is holding still
+  let motion = 0;
+  for (let t = 1; t < wordBuffer.length; t++) {
+    for (let d = 0; d < 84; d += 2) {
+      motion += Math.hypot(wordBuffer[t][d] - wordBuffer[t - 1][d], wordBuffer[t][d + 1] - wordBuffer[t - 1][d + 1]);
+    }
+  }
+  best.motion = motion / Math.max(1, wordBuffer.length - 1);
+  return best;
 }
 function buildWordChips() {
   const list = allWordLabels.length ? allWordLabels : (wordModel?.labels || []);
