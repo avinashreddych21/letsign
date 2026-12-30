@@ -1046,6 +1046,59 @@ const TIPS = {
   10: "Make a thumbs up and give it a small shake side to side.",
 };
 
+const WORD_GUIDES = {
+  "Dog": "Two hands near waist/chest: tap fingers softly twice like calling a dog, or pat your thigh.",
+  "Loud": "Point near your ear, then move both open hands outward sharply to show strong volume.",
+  "Car": "Hold both closed fists in front of you and turn them like steering a wheel.",
+  "Election": "Pinch fingers like holding a ballot paper and dip/drop it straight down into a box.",
+  "Train Ticket": "Hold one flat palm steady and pinch/punch across its edge with your other fingers like punching a ticket.",
+  "House": "Touch fingertips of both flat hands together above chest to form a roof slope, then drop hands down for walls.",
+  "Death": "Hold one hand flat palm-down and flip both flat hands over smoothly to palm-up/down.",
+  "Quiet": "Bring your upright index finger gently vertically in front of your lips ('shh').",
+  "Court": "Mime holding a small gavel and tapping downward twice, or balance both cupped palms like scales.",
+  "Store / Shop": "Hold both open hands facing upward and move them forward slightly as if presenting items.",
+  "Window": "Hold both flat hands stacked horizontally in front of you and slide the top hand upward.",
+  "Happy": "Brush your open palms upward lightly over your chest twice with a smile.",
+  "Pen": "Pinch thumb and index finger together and move across your palm as if writing.",
+  "Bank": "Mime counting/signing notes quickly across your palm or stack fists neatly like a vault.",
+  "Hat": "Tap both flat hands gently above the top of your head as if placing a cap.",
+  "Bird": "Pinch thumb and index finger near your mouth twice like a bird's beak opening and closing.",
+  "I": "Point your index finger clearly inward toward the center of your own chest.",
+  "Paint": "Hold one flat palm as a wall and brush your other open hand smoothly up and down across it.",
+  "T-Shirt": "Pinch lightly near both shoulders/chest and tug downward slightly to indicate a shirt.",
+  "Shoes": "Hold both closed fists near each other and tap their sides together twice.",
+  "It": "Point your index finger forward once toward the space in front of you.",
+  "You (plural)": "Sweep your pointing index finger in a smooth horizontal arc from left to right in front of you.",
+  "Red": "Touch your index fingertip gently to your lower lip and pull slightly downward once.",
+  "Hello": "Raise your open hand near your forehead/side of face and wave outward warmly.",
+  "Cow": "Hold your thumb and pinky out near the sides of your forehead like small curved horns.",
+  "Good Morning": "Show a thumbs up (or flat hand at chin outward), then lift your open hand up like the rising sun.",
+  "Fan": "Point one index finger up and circle it smoothly in front of your face/above chest like spinning blades.",
+  "Black": "Draw your index finger straight across your eyebrow/forehead from center outward.",
+  "Cellphone": "Make a C or Y hand shape near your ear/cheek as if holding a mobile phone.",
+  "Thank You": "Touch your flat fingertips near your chin and move your hand smoothly forward and down.",
+  "White": "Place your open fingers gently against your chest and pull forward while closing them together.",
+  "Father": "Touch your flat fingertips near your forehead and bring your hand forward cleanly.",
+  "Summer": "Wipe your index finger smoothly across your forehead as if wiping away sweat.",
+  "Fall": "Hold one arm/hand upright as a tree and flutter the other open hand gently downward like a falling leaf.",
+  "Brother": "Move your hand gently from forehead/cheek area and stack your two extended index fingers side by side.",
+  "Monday": "Form the letter M sign with your fingers and give it a small gentle circular motion.",
+  "Boy": "Pinch thumb and index finger near your forehead/cap brim and pull forward gently.",
+  "Girl": "Trace your thumb gently down along your jawline/cheek toward your chin.",
+  "Year": "Hold one fist steady as the sun and circle your other fist smoothly all the way around it once.",
+  "Long": "Hold one index finger steady and slide your other index finger outward along your forearm.",
+  "Short": "Hold both flat palms close together horizontally, or press down gently from higher to lower height.",
+  "Big / Large": "Start with both open palms close at chest center, then spread them wide apart outward.",
+  "Teacher": "Start with pinched fingertips near your forehead/temples and move both hands forward twice.",
+  "Small / Little": "Hold both flat palms close together facing each other, gently bringing them closer.",
+  "Time": "Tap your index finger twice gently on the wrist of your opposite hand like pointing at a watch.",
+  "Hot": "Place your open palm near your mouth and pull it quickly away downward with a slight twist.",
+  "Priest": "Trace a neat line near your collar/neck with thumb and index finger or bring palms together.",
+  "New": "Brush the back of your slightly cupped hand smoothly upward across the palm of your other hand.",
+  "Good": "Give a clear thumbs up or touch fingertips to chin and move your open palm smoothly forward.",
+  "Dry": "Draw your index finger gently across your chin and curl it downward into a hook.",
+};
+
 const NUMBERS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 const DECK = [...LETTERS, ...NUMBERS], LAST = DECK.length - 1;
 const SPELL_WORDS = ["FAMILY", "HELLO", "INDIA", "ZEBRA"];
@@ -1582,12 +1635,13 @@ function render() {
 
   if (game.mode === "word") {
     const total = wordModel?.labels.length || 50;
+    const guide = WORD_GUIDES[letter] || `Perform the moving ISL sign for "${letter}" clearly in front of your camera.`;
     $("where").textContent = `Word ${game.wordIdx + 1} of ${total}`;
     $("letterText").textContent = letter;
     $("kindTag").textContent = "ISL Word";
     $("picWrap").classList.add("none");
     $("wordPanel").classList.add("on");
-    $("tip").textContent = `Perform the moving ISL sign for "${letter}" clearly in front of your camera.`;
+    $("tip").innerHTML = `<strong>How to sign "${letter}":</strong> ${guide}<br><a href="http://www.islrtc.nic.in" target="_blank" rel="noopener" style="color:var(--blue);font-size:13px;font-weight:600;text-decoration:underline;display:inline-block;margin-top:6px;">Watch official video reference on ISLRTC →</a>`;
     $("state").textContent = game.rightAt ? "Word matched!" : learnedWords.has(letter) ? "Matched previously. Practice again or press Next." : "Tracking 30-frame motion window...";
     buttons.append(
       button("Prev", () => goWord((game.wordIdx - 1 + total) % total)),
