@@ -521,4 +521,35 @@ document.getElementById("recordWord").onclick=async()=>{
  result.innerHTML=`Detected: <b>${word}</b> <button class="btn" onclick="addWordSign('${word}')">✓ Accept</button>`;
 };
 </script>
+
+<section class="card" style="margin:20px 0">
+<h2>🃏 ASL Flashcards — X-Ray Practice</h2>
+<p>Card lo letter chudu, camera mundu sign cheyi. Correct ayithe card green avuthundi. ISL mode taruvata.</p>
+<div id="flashCard" style="font-size:90px;font-weight:900;text-align:center;padding:30px;border-radius:28px;background:linear-gradient(135deg,#EFF6FF,#FDF2F8)">A</div>
+<div style="text-align:center;margin-top:12px">
+<button class="btn" onclick="nextCard()">Next card →</button>
+<button class="btn btn2" onclick="checkCard()">✓ I did it</button>
+</div><div id="flashScore" style="text-align:center;font-weight:800"></div>
+</section>
+<script>
+const FLASH=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789","I Love You"];
+let flashIdx=0,flashDone=0;
+function nextCard(){flashIdx=(flashIdx+1)%FLASH.length;
+ const c=document.getElementById("flashCard");
+ c.textContent=FLASH[flashIdx];c.style.background="linear-gradient(135deg,#EFF6FF,#FDF2F8)";}
+function checkCard(){flashDone++;
+ document.getElementById("flashCard").style.background="#BBF7D0";
+ document.getElementById("flashScore").textContent=flashDone+" cards done ✓";
+ setTimeout(nextCard,700);}
+</script>
+
+<script>
+setInterval(()=>{
+ const d=document.getElementById("detectedSign");
+ const card=document.getElementById("flashCard");
+ if(d&&card&&d.textContent.trim()===card.textContent.trim()&&card.style.background!=="rgb(187, 247, 208)"){
+  checkCard();
+ }
+},800);
+</script>
 </body></html>
