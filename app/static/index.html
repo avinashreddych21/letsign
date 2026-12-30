@@ -32,12 +32,12 @@ small{letter-spacing:2px;font-weight:700}.muted{color:#94A3B8}
 </style></head><body><div class="wrap">
 <div class="top"><div class="logo">🤟 ZynSign</div><div class="live">● LIVE SESSION</div></div>
 <h1>HANDS SPEAK.</h1><div class="serif">we translate.</div>
-<p class="sub">Camera mundu sign cheyyi — text + voice vastundi. Meeting captions, AI summary kuda.</p>
+<p class="sub">Show your sign to the camera — get text and voice. Meeting captions and AI summary included.</p>
 <div class="grid">
 <section class="card cam"><small style="color:#7DD3FC">CAMERA · AI TRACKING</small>
-<video id="video" playsinline style="display:none"></video>
+<video id="video" playsinline autoplay muted></video>
 <canvas id="canvas" width="640" height="480"></canvas>
-<p class="muted" id="status">Camera start cheyyi, cheyyi clear ga chupinchu.</p>
+<p class="muted" id="status">Start the camera and show both hands clearly.</p>
 <div class="row"><button class="btn" id="start">Start camera</button>
 <button class="btn btn2" id="demo">Demo sign</button></div></section>
 <div style="display:grid;gap:18px">
@@ -47,7 +47,7 @@ small{letter-spacing:2px;font-weight:700}.muted{color:#94A3B8}
 <div class="row"><button class="btn" id="speak">▶ Speak aloud</button>
 <button class="btn btn2" id="clear">Clear</button></div></section>
 <section class="card meet"><small style="color:#FBCFE8">AI MEETING SUMMARY</small>
-<div class="serif" style="font-size:30px;color:#fff" id="summary">Session start avvali</div>
+<div class="serif" style="font-size:30px;color:#fff" id="summary">Session not started yet</div>
 <p style="color:#FDE68A">Captions · Transcript · Share link</p>
 <button class="btn btn2" id="copy">Copy transcript</button></section>
 </div></div>
@@ -106,26 +106,28 @@ function classify(lm){
   return["Sign "+n+" fingers",.6];
 }
 const ctx=$("canvas").getContext("2d");
-function draw(lm){
-  ctx.fillStyle="#0B0718";ctx.fillRect(0,0,640,480);
+function draw(lm,keep){
+  if(!keep){ctx.fillStyle="#0B0718";ctx.fillRect(0,0,640,480);}
   ctx.strokeStyle="#38BDF8";ctx.lineWidth=3;
   const edges=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[0,9],[9,10],[10,11],[11,12],[0,13],[13,14],[14,15],[15,16],[0,17],[17,18],[18,19],[19,20],[5,9],[9,13],[13,17]];
   edges.forEach(e=>{ctx.beginPath();ctx.moveTo((1-lm[e[0]].x)*640,lm[e[0]].y*480);ctx.lineTo((1-lm[e[1]].x)*640,lm[e[1]].y*480);ctx.stroke()});
   lm.forEach(p=>{ctx.fillStyle="#34D399";ctx.beginPath();ctx.arc((1-p.x)*640,p.y*480,6,0,7);ctx.fill()});
 }
 $("start").onclick=async()=>{
-  $("status").textContent="Camera loading… permission ivvu.";
+  $("status").textContent="Camera loading… please allow permission.";
   const hands=new Hands({locateFile:f=>"https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+f});
-  hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.6});
+  hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.6});
   hands.onResults(r=>{
-    if(r.multiHandLandmarks&&r.multiHandLandmarks[0]){
-      const lm=r.multiHandLandmarks[0];draw(lm);
+    if(r.multiHandLandmarks&&r.multiHandLandmarks.length){
+      const lm=r.multiHandLandmarks[0];
+      ctx.drawImage(r.image,0,0,640,480);
+      r.multiHandLandmarks.forEach(h=>draw(h,true));
       const [w,c]=classify(lm);addWord(w,c);
-      $("status").textContent="Hand detected · sign stable ga unchu.";
-    }else{$("status").textContent="Cheyyi kanipinchadam ledu — camera mundu petti."}
+      $("status").textContent="Hand detected · hold the sign steady.";
+    }else{$("status").textContent="No hand seen — show your hands to the camera."}
   });
   const cam=new Camera($("video"),{onFrame:async()=>{await hands.send({image:$("video")})},width:640,height:480});
-  await cam.start();$("status").textContent="Camera live · sign cheyyi.";
+  await cam.start();$("status").textContent="Camera live · start signing.";
 };
 $("demo").onclick=()=>{words=["Hello","thank","you"];last="";stable=0;
   $("sentence").textContent="Hello thank you";$("conf").textContent="92% match · Demo";
@@ -133,6 +135,6 @@ $("demo").onclick=()=>{words=["Hello","thank","you"];last="";stable=0;
 $("speak").onclick=()=>{const t=$("sentence").textContent;
   if(t&&t!=="—")speechSynthesis.speak(new SpeechSynthesisUtterance(t))};
 $("clear").onclick=()=>{words=[];last="";stable=0;$("sentence").textContent="—";
-  $("conf").textContent="Waiting…";$("summary").textContent="Session start avvali"};
+  $("conf").textContent="Waiting…";$("summary").textContent="Session not started yet"};
 $("copy").onclick=()=>navigator.clipboard.writeText($("sentence").textContent);
 </script></body></html>
