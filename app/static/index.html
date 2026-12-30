@@ -77,13 +77,12 @@
       border-bottom: 1px solid var(--line);
     }
     .nav-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 12px clamp(16px, 3.5vw, 40px);
+      width: 100%;
+      padding: 14px clamp(20px, 2.6vw, 42px);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      gap: 24px;
     }
     .nav-brand {
       display: inline-flex;
@@ -92,16 +91,16 @@
       text-decoration: none;
       flex-shrink: 0;
     }
-    .nav-brand svg { width: 32px; height: 32px; display: block; }
+    .nav-brand svg { width: 38px; height: 38px; display: block; }
     .nav-brand-text { display: flex; flex-direction: column; line-height: 1.1; }
-    .nav-brand-text strong { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
-    .nav-brand-text span { font-size: 11px; color: var(--mute); font-weight: 500; }
+    .nav-brand-text strong { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .nav-brand-text span { font-size: 12px; color: var(--mute); font-weight: 500; }
 
     .nav-links {
       display: none;
       align-items: center;
-      gap: 24px;
-      font-size: 14px;
+      gap: 28px;
+      font-size: 15.5px;
       font-weight: 600;
       color: var(--ink-soft);
     }
@@ -124,12 +123,12 @@
       flex-shrink: 0;
     }
     .nav-cta {
-      padding: 9px 16px;
-      border-radius: 9px;
+      padding: 11px 20px;
+      border-radius: 10px;
       border: 0;
       background: var(--blue);
       color: #fff;
-      font-size: 13px;
+      font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
       transition: background 120ms ease;
@@ -162,16 +161,15 @@
     }
     .theme-btn:hover { background: var(--bg-subtle); }
 
-    /* ---------- Main Hero ---------- */
+    /* ---------- Main Hero (full-width, large) ---------- */
     .home {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: clamp(28px, 4.5vw, 56px) clamp(16px, 3.5vw, 40px) 48px;
+      width: 100%;
+      padding: clamp(28px, 3.6vw, 48px) clamp(20px, 2.6vw, 42px) 48px;
     }
     .hero {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-      gap: clamp(24px, 4vw, 48px);
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.05fr);
+      gap: clamp(28px, 3.5vw, 56px);
       align-items: center;
     }
     @media (max-width: 940px) {
@@ -182,57 +180,57 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 6px 13px;
+      padding: 8px 16px;
       border-radius: 999px;
       background: var(--amber-bg);
       border: 1px solid var(--amber-line);
       color: var(--amber-ink);
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 600;
     }
     .hero h1 {
-      margin-top: 18px;
-      font-size: clamp(34px, 4.8vw, 54px);
+      margin-top: 20px;
+      font-size: clamp(42px, 5vw, 68px);
       font-weight: 800;
-      line-height: 1.08;
+      line-height: 1.06;
       letter-spacing: -0.035em;
     }
     .hero h1 .accent { color: var(--blue); }
     .hero .lede {
-      margin-top: 16px;
-      font-size: clamp(15px, 1.6vw, 18px);
-      line-height: 1.55;
+      margin-top: 18px;
+      font-size: clamp(17px, 1.6vw, 22px);
+      line-height: 1.5;
       color: var(--ink-soft);
-      max-width: 520px;
+      max-width: 660px;
     }
     .privacy-box {
-      margin-top: 22px;
+      margin-top: 24px;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 10px;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: 12px;
       background: var(--bg-card);
       border: 1px solid var(--line);
-      font-size: 13px;
+      font-size: 14.5px;
       color: var(--ink-soft);
       box-shadow: var(--shadow-sm);
     }
     .privacy-box strong { color: var(--ink); }
 
     .hero-actions {
-      margin-top: 20px;
+      margin-top: 24px;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
     }
     .btn-primary, .btn-outline {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-size: 14px;
+      gap: 9px;
+      padding: 15px 26px;
+      border-radius: 12px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
       line-height: 1;
@@ -263,44 +261,44 @@
     .preview-card {
       background: var(--bg-card);
       border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 20px;
+      border-radius: 22px;
+      padding: 26px;
       box-shadow: var(--shadow);
     }
     .preview-title {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--ink);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .preview-title span.tag {
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--blue);
       background: var(--blue-soft);
-      padding: 3px 9px;
+      padding: 5px 12px;
       border-radius: 999px;
     }
     .preview-body {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 14px;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
       align-items: stretch;
     }
     .preview-cam {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      border-radius: 13px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 20px;
       position: relative;
       display: grid;
       place-items: center;
-      min-height: 215px;
+      min-height: 290px;
       overflow: hidden;
     }
-    .preview-cam svg { width: 100%; max-width: 170px; height: auto; opacity: 0.96; }
+    .preview-cam svg { width: 100%; max-width: 240px; height: auto; opacity: 0.96; }
     .preview-cam-label {
       position: absolute;
       bottom: 10px;
@@ -341,21 +339,21 @@
     }
     .preview-sign img {
       width: 100%;
-      max-width: 135px;
-      height: 98px;
+      max-width: 175px;
+      height: 132px;
       object-fit: contain;
     }
     .preview-sign strong {
-      font-size: 28px;
+      font-size: 36px;
       font-weight: 800;
       color: #0f172a;
       line-height: 1;
-      margin-top: 4px;
+      margin-top: 6px;
     }
     .preview-sign span {
-      font-size: 12px;
+      font-size: 13.5px;
       color: #64748b;
-      margin-top: 3px;
+      margin-top: 4px;
       font-weight: 600;
     }
     .preview-match {
@@ -389,10 +387,10 @@
 
     /* ---------- 3-Column Info Cards ---------- */
     .info-grid {
-      margin-top: 38px;
+      margin-top: 40px;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
+      gap: 22px;
     }
     @media (max-width: 880px) {
       .info-grid { grid-template-columns: minmax(0, 1fr); }
@@ -401,10 +399,10 @@
       background: var(--bg-card);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 22px 22px 24px;
+      padding: 28px 30px 30px;
       box-shadow: var(--shadow-sm);
-      font-size: 14px;
-      line-height: 1.58;
+      font-size: 15.5px;
+      line-height: 1.6;
       color: var(--ink-soft);
     }
     .info-card h2 {
@@ -521,14 +519,13 @@
     }
     #stage.on { display: block; }
     .stage-inner {
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 14px clamp(16px, 3vw, 28px) 36px;
+      width: 100%;
+      padding: 16px clamp(20px, 2.4vw, 36px) 40px;
     }
     .stage-grid {
       display: grid;
-      grid-template-columns: minmax(310px, 410px) minmax(0, 1fr);
-      gap: 18px;
+      grid-template-columns: minmax(360px, 460px) minmax(0, 1fr);
+      gap: 20px;
       align-items: stretch;
     }
 
@@ -536,10 +533,10 @@
       background: var(--bg-card);
       border: 1.5px solid var(--line);
       border-radius: var(--radius);
-      padding: 18px 20px;
+      padding: 22px 24px;
       display: flex;
       flex-direction: column;
-      min-height: 520px;
+      min-height: 600px;
       box-shadow: var(--shadow-sm);
       transition: background 180ms ease, border-color 180ms ease;
     }
@@ -701,7 +698,7 @@
     #camBox {
       position: relative;
       min-width: 0;
-      min-height: 520px;
+      min-height: 600px;
       background: #0b0f19;
       border: 1.5px solid var(--line);
       border-radius: var(--radius);
@@ -777,25 +774,25 @@
     .legend-swatch.active { border-color: var(--blue); }
     .legend-swatch.done { border-color: var(--green); background: var(--green-bg); }
 
-    .boxes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
-    .boxes-grid + .boxes-head { margin-top: 16px; }
+    .boxes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; }
+    .boxes-grid + .boxes-head { margin-top: 18px; }
     .sign-box {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      padding: 8px 6px 7px;
+      gap: 5px;
+      padding: 10px 8px 9px;
       background: #ffffff;
       border: 1.5px solid var(--line);
-      border-radius: 12px;
+      border-radius: 13px;
       cursor: pointer;
       transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
     }
     .sign-box:hover { border-color: var(--blue); transform: translateY(-1px); }
-    .sign-box img { width: 58px; height: 58px; object-fit: contain; display: block; pointer-events: none; }
-    .sign-box .box-label { font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1; pointer-events: none; }
+    .sign-box img { width: 72px; height: 72px; object-fit: contain; display: block; pointer-events: none; }
+    .sign-box .box-label { font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1; pointer-events: none; }
     .sign-box.now { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22); }
     .sign-box.done { background: #ecfdf5; border-color: var(--green); }
     .sign-box.done .box-label { color: #14532d; }
