@@ -332,56 +332,7 @@ $("start").onclick=async()=>{
     };loop();
   }catch(e){$("status").textContent="Camera blocked — allow camera permission in browser."}
 };
-let drawing=false,drawOn=false;
-const dc=$("drawCanvas"),dctx=dc.getContext("2d");
-dctx.strokeStyle="#0EA5E9";dctx.lineWidth=5;dctx.lineCap="round";
-$("drawToggle").onclick=()=>{drawOn=!drawOn;
-  $("drawToggle").textContent=drawOn?"✏️ Drawing ON (tap to stop)":"✏️ Draw on camera";};
-$("drawClear").onclick=()=>dctx.clearRect(0,0,640,480);
-function drawPos(e){const r=dc.getBoundingClientRect();
-  return [(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*480/r.height]}
-dc.addEventListener("pointerdown",e=>{if(!drawOn)return;drawing=true;
-  const [x,y]=drawPos(e);dctx.beginPath();dctx.moveTo(x,y);});
-dc.addEventListener("pointermove",e=>{if(!drawing)return;
-  const [x,y]=drawPos(e);dctx.lineTo(x,y);dctx.stroke();});
-dc.addEventListener("pointerup",()=>drawing=false);
-let airOn=false,lastTip=null;
-$("airToggle").onclick=()=>{airOn=!airOn;lastTip=null;
-  $("airToggle").textContent=airOn?"☝️ Air-writing ON":"☝️ Air-write with finger";};
-$("stampBtn").onclick=()=>{
-  const t=$("stampText").value.trim().toUpperCase();if(!t)return;
-  dctx.font="bold 64px Space Grotesk";dctx.fillStyle="#0284C7";
-  dctx.fillText(t,40,90);
-};
-let smoothTip=null;
-window.airDraw=lm=>{
-  if(!airOn){smoothTip=null;return}
-  const x=(1-lm[8].x)*640,y=lm[8].y*480;
-  if(!smoothTip)smoothTip=[x,y];
-  smoothTip=[smoothTip[0]+(x-smoothTip[0])*.45,smoothTip[1]+(y-smoothTip[1])*.45];
-  if(lastTip){
-    const g=dctx.createLinearGradient(lastTip[0],lastTip[1],smoothTip[0],smoothTip[1]);
-    g.addColorStop(0,"#6366F1");g.addColorStop(.5,"#EC4899");g.addColorStop(1,"#F59E0B");
-    dctx.strokeStyle=g;dctx.lineWidth=7;dctx.lineCap="round";dctx.lineJoin="round";
-    dctx.shadowColor="#EC4899";dctx.shadowBlur=14;
-    dctx.beginPath();dctx.moveTo(lastTip[0],lastTip[1]);
-    const mx=(lastTip[0]+smoothTip[0])/2,my=(lastTip[1]+smoothTip[1])/2;
-    dctx.quadraticCurveTo(lastTip[0],lastTip[1],mx,my);dctx.stroke();
-    dctx.shadowBlur=0;
-  }
-  lastTip=[...smoothTip];
-};
-$("fullCam").onclick=()=>{
-  const el=$("drawCanvas").parentElement;
-  if(el.requestFullscreen)el.requestFullscreen();
-};
-const EMOJIS=["😀","❤️","⭐","🔥","👍","🤟","✌️","🎉","🌸","🦋"];
-$("emojiBar").innerHTML=EMOJIS.map(e=>
- `<button class="btn btn2" style="font-size:22px;padding:6px 10px" onclick="stampEmoji('${e}')">${e}</button>`).join(" ");
-window.stampEmoji=e=>{
-  dctx.font="64px serif";
-  dctx.fillText(e,40+Math.random()*480,100+Math.random()*300);
-};
+$("fullCam").onclick=()=>{const el=$("video").parentElement;if(el.requestFullscreen)el.requestFullscreen();};
 $("capture").onclick=()=>{
   const a=document.createElement("a");
   a.download="zynsign-capture.png";a.href=$("canvas").toDataURL("image/png");a.click();
