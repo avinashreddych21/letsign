@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ZynSign — Indian Sign Language</title>
-  <meta name="description" content="Practice Indian Sign Language (ISL) letters A–Z and numbers 1–10 in real time using your laptop camera. Free, private, and web-based.">
+  <title>ZynSign — Indian Sign Language Platform</title>
+  <meta name="description" content="Complete Indian Sign Language (ISL) learning studio: A–Z letters, 1–10 numbers, 50 live-tracked words, 329+ searchable words & sentences, Sentence Builder, and Text/Voice-to-Sign playback.">
   <style>
     :root {
       --bg: #f6f9ff;
@@ -42,13 +42,13 @@
       --line: #273449;
       --blue: #3b82f6;
       --blue-hover: #2563eb;
-      --blue-soft: rgba(59, 130, 246, 0.14);
-      --blue-line: rgba(59, 130, 246, 0.35);
-      --green-bg: rgba(22, 163, 74, 0.16);
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --blue-line: rgba(59, 130, 246, 0.38);
+      --green-bg: rgba(22, 163, 74, 0.18);
       --green-line: rgba(34, 197, 94, 0.45);
       --green-ink: #86efac;
       --amber-bg: rgba(245, 158, 11, 0.14);
-      --amber-line: rgba(245, 158, 11, 0.3);
+      --amber-line: rgba(245, 158, 11, 0.32);
       --amber-ink: #fde68a;
       --shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
       --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.25);
@@ -57,7 +57,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     html, body {
-      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-card) 42%, var(--bg) 100%);
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-card) 30%, var(--bg) 100%);
       color: var(--ink);
       font-family: var(--font);
       -webkit-font-smoothing: antialiased;
@@ -65,46 +65,40 @@
       overflow-x: clip;
     }
     a { color: inherit; }
-    button, input { font-family: inherit; }
+    button, input, select { font-family: inherit; }
 
-    /* ---------- Top Navigation Bar ---------- */
+    /* ---------- Navbar (full-width, big) ---------- */
     .navbar {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+      background: color-mix(in srgb, var(--bg-card) 94%, transparent);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
     }
     .nav-inner {
       width: 100%;
-      padding: 14px clamp(20px, 2.6vw, 42px);
+      padding: 13px clamp(18px, 2.5vw, 40px);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 18px;
     }
-    .nav-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      flex-shrink: 0;
-    }
+    .nav-brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; flex-shrink: 0; }
     .nav-brand svg { width: 38px; height: 38px; display: block; }
     .nav-brand-text { display: flex; flex-direction: column; line-height: 1.1; }
     .nav-brand-text strong { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-    .nav-brand-text span { font-size: 12px; color: var(--mute); font-weight: 500; }
+    .nav-brand-text span { font-size: 11.5px; color: var(--mute); font-weight: 500; }
 
     .nav-links {
       display: none;
       align-items: center;
-      gap: 28px;
-      font-size: 15.5px;
+      gap: 22px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--ink-soft);
     }
-    @media (min-width: 960px) { .nav-links { display: flex; } }
+    @media (min-width: 1060px) { .nav-links { display: flex; } }
     .nav-links a, .nav-links button {
       background: none;
       border: 0;
@@ -112,32 +106,26 @@
       color: inherit;
       text-decoration: none;
       cursor: pointer;
+      white-space: nowrap;
       transition: color 120ms ease;
     }
     .nav-links a:hover, .nav-links button:hover { color: var(--blue); }
 
-    .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .nav-cta {
-      padding: 11px 20px;
+      padding: 10px 18px;
       border-radius: 10px;
       border: 0;
       background: var(--blue);
       color: #fff;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      transition: background 120ms ease;
     }
     .nav-cta:hover { background: var(--blue-hover); }
     .nav-pill {
       display: none;
       align-items: center;
-      gap: 6px;
       padding: 8px 12px;
       border-radius: 9px;
       border: 1px solid var(--line);
@@ -148,8 +136,8 @@
     }
     @media (min-width: 640px) { .nav-pill { display: inline-flex; } }
     .theme-btn {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 9px;
       border: 1px solid var(--line);
       background: var(--bg-card);
@@ -157,178 +145,130 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      font-size: 15px;
+      font-size: 16px;
     }
     .theme-btn:hover { background: var(--bg-subtle); }
 
-    /* ---------- Main Hero (full-width, large) ---------- */
+    /* ---------- Main Content (full-width, generous scale) ---------- */
     .home {
       width: 100%;
-      padding: clamp(28px, 3.6vw, 48px) clamp(20px, 2.6vw, 42px) 48px;
+      padding: clamp(24px, 3vw, 44px) clamp(18px, 2.5vw, 40px) 54px;
     }
     .hero {
       display: grid;
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.05fr);
-      gap: clamp(28px, 3.5vw, 56px);
+      gap: clamp(24px, 3.2vw, 52px);
       align-items: center;
     }
-    @media (max-width: 940px) {
-      .hero { grid-template-columns: minmax(0, 1fr); }
-    }
+    @media (max-width: 960px) { .hero { grid-template-columns: minmax(0, 1fr); } }
 
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 8px 16px;
+      padding: 7px 15px;
       border-radius: 999px;
       background: var(--amber-bg);
       border: 1px solid var(--amber-line);
       color: var(--amber-ink);
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
     }
     .hero h1 {
-      margin-top: 20px;
-      font-size: clamp(42px, 5vw, 68px);
+      margin-top: 18px;
+      font-size: clamp(40px, 4.9vw, 66px);
       font-weight: 800;
       line-height: 1.06;
       letter-spacing: -0.035em;
     }
     .hero h1 .accent { color: var(--blue); }
     .hero .lede {
-      margin-top: 18px;
-      font-size: clamp(17px, 1.6vw, 22px);
+      margin-top: 16px;
+      font-size: clamp(17px, 1.55vw, 21px);
       line-height: 1.5;
       color: var(--ink-soft);
-      max-width: 660px;
+      max-width: 680px;
     }
     .privacy-box {
-      margin-top: 24px;
+      margin-top: 20px;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 12px 18px;
+      gap: 9px;
+      padding: 11px 16px;
       border-radius: 12px;
       background: var(--bg-card);
       border: 1px solid var(--line);
-      font-size: 14.5px;
+      font-size: 14px;
       color: var(--ink-soft);
       box-shadow: var(--shadow-sm);
     }
     .privacy-box strong { color: var(--ink); }
 
-    .hero-actions {
-      margin-top: 24px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .btn-primary, .btn-outline {
+    .hero-actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn-primary, .btn-outline, .btn-green {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      padding: 15px 26px;
-      border-radius: 12px;
-      font-size: 16px;
+      gap: 8px;
+      padding: 14px 22px;
+      border-radius: 11px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       line-height: 1;
+      text-decoration: none;
       transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
     }
-    .btn-primary {
-      border: 1.5px solid var(--blue);
-      background: var(--blue);
-      color: #fff;
-    }
+    .btn-primary { border: 1.5px solid var(--blue); background: var(--blue); color: #fff; }
     .btn-primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); transform: translateY(-1px); }
-    .btn-outline {
-      border: 1.5px solid var(--line);
-      background: var(--bg-card);
-      color: var(--ink);
-      box-shadow: var(--shadow-sm);
-    }
+    .btn-green { border: 1.5px solid var(--green); background: var(--green); color: #fff; }
+    .btn-green:hover { filter: brightness(0.95); transform: translateY(-1px); }
+    .btn-outline { border: 1.5px solid var(--line); background: var(--bg-card); color: var(--ink); box-shadow: var(--shadow-sm); }
     .btn-outline:hover { border-color: var(--blue); color: var(--blue); transform: translateY(-1px); }
     .btn-primary svg, .btn-outline svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .hero-meta { margin-top: 13px; font-size: 12.5px; color: var(--mute); }
 
-    .hero-meta {
-      margin-top: 14px;
-      font-size: 12px;
-      color: var(--mute);
-    }
-
-    /* Right Live Preview Mockup Card */
+    /* Right Preview Card */
     .preview-card {
       background: var(--bg-card);
       border: 1px solid var(--line);
       border-radius: 22px;
-      padding: 26px;
+      padding: 24px;
       box-shadow: var(--shadow);
     }
-    .preview-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink);
-      margin-bottom: 16px;
-    }
-    .preview-title span.tag {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--blue);
-      background: var(--blue-soft);
-      padding: 5px 12px;
-      border-radius: 999px;
-    }
-    .preview-body {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 18px;
-      align-items: stretch;
-    }
+    .preview-title { display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+    .preview-title span.tag { font-size: 12px; font-weight: 600; color: var(--blue); background: var(--blue-soft); padding: 5px 11px; border-radius: 999px; }
+    .preview-body { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: stretch; }
     .preview-cam {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: 15px;
+      padding: 18px;
       position: relative;
       display: grid;
       place-items: center;
-      min-height: 290px;
+      min-height: 270px;
       overflow: hidden;
     }
-    .preview-cam svg { width: 100%; max-width: 240px; height: auto; opacity: 0.96; }
+    .preview-cam svg { width: 100%; max-width: 225px; height: auto; }
     .preview-cam-label {
       position: absolute;
       bottom: 10px;
       left: 10px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
       color: #e2e8f0;
-      background: rgba(15, 23, 42, 0.7);
-      padding: 4px 8px;
+      background: rgba(15, 23, 42, 0.72);
+      padding: 4px 10px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
-    .preview-cam-label i {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #22c55e;
-      display: inline-block;
-    }
-    .preview-right {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .preview-cam-label i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; display: inline-block; }
+    .preview-right { display: flex; flex-direction: column; gap: 12px; }
     .preview-sign {
       flex: 1;
       border: 2px solid var(--blue-line);
-      border-radius: 13px;
+      border-radius: 14px;
       background: #fff;
       display: flex;
       flex-direction: column;
@@ -337,197 +277,284 @@
       padding: 14px;
       text-align: center;
     }
-    .preview-sign img {
-      width: 100%;
-      max-width: 175px;
-      height: 132px;
-      object-fit: contain;
-    }
-    .preview-sign strong {
-      font-size: 36px;
-      font-weight: 800;
-      color: #0f172a;
-      line-height: 1;
-      margin-top: 6px;
-    }
-    .preview-sign span {
-      font-size: 13.5px;
-      color: #64748b;
-      margin-top: 4px;
-      font-weight: 600;
-    }
+    .preview-sign img { width: 100%; max-width: 165px; height: 122px; object-fit: contain; }
+    .preview-sign strong { font-size: 34px; font-weight: 800; color: #0f172a; line-height: 1; margin-top: 6px; }
+    .preview-sign span { font-size: 13px; color: #64748b; margin-top: 4px; font-weight: 600; }
     .preview-match {
-      border-radius: 11px;
+      border-radius: 12px;
       background: var(--green-bg);
       border: 1px solid var(--green-line);
-      padding: 10px 12px;
+      padding: 11px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-    .preview-match-text strong {
-      display: block;
+    .preview-match strong { display: block; font-size: 13.5px; color: var(--green-ink); }
+    .preview-match span { display: block; font-size: 11.5px; color: var(--mute); }
+    .ring { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--green-line); border-top-color: var(--green); flex-shrink: 0; }
+
+    /* ---------- Progress & Learning Paths Strip ---------- */
+    .stats-strip {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 820px) { .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 120ms ease, transform 120ms ease;
+    }
+    .stat-card:hover { border-color: var(--blue); transform: translateY(-1px); }
+    .stat-label { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mute); }
+    .stat-val { margin-top: 6px; font-size: 28px; font-weight: 800; color: var(--ink); line-height: 1; }
+    .stat-bar { margin-top: 10px; height: 6px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .stat-fill { height: 100%; background: var(--blue); width: 0%; transition: width 250ms ease; }
+    .stat-fill.green { background: var(--green); }
+
+    /* ---------- Section Blocks ---------- */
+    .section-block {
+      margin-top: 36px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: clamp(20px, 2.6vw, 32px);
+      box-shadow: var(--shadow-sm);
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .section-head h2 { font-size: clamp(22px, 2.4vw, 30px); font-weight: 800; letter-spacing: -0.025em; }
+    .section-head p { margin-top: 4px; font-size: 15px; color: var(--mute); }
+
+    /* ---------- Sentence Builder & Two-Way Playback ---------- */
+    .sentence-bar {
+      min-height: 68px;
+      border: 1.5px solid var(--blue-line);
+      border-radius: 14px;
+      background: var(--blue-soft);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .sent-empty { color: var(--mute); font-size: 14.5px; font-style: italic; }
+    .sent-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--blue-line);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sent-chip:hover { border-color: #ef4444; color: #ef4444; }
+    .sent-actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .quick-row { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .quick-label { font-size: 12.5px; font-weight: 700; color: var(--mute); margin-right: 4px; }
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-subtle);
+      color: var(--ink);
       font-size: 13px;
-      color: var(--green-ink);
+      font-weight: 600;
+      cursor: pointer;
     }
-    .preview-match-text span {
-      display: block;
-      font-size: 11px;
-      color: var(--mute);
+    .chip-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+
+    .twoway-row {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
     }
-    .ring {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 3px solid var(--green-line);
-      border-top-color: var(--green);
+    .search-input, .twoway-input {
+      flex: 1 1 280px;
+      padding: 13px 16px;
+      border-radius: 11px;
+      border: 1.5px solid var(--line);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-size: 15px;
+    }
+    .search-input:focus, .twoway-input:focus { outline: none; border-color: var(--blue); }
+
+    #playbackBox {
+      margin-top: 14px;
+      display: none;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 1.5px solid var(--blue-line);
+      background: var(--bg-card);
+      flex-wrap: wrap;
+    }
+    #playbackBox.on { display: flex; }
+    #playbackImgWrap {
+      width: 118px;
+      height: 118px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      display: grid;
+      place-items: center;
+      padding: 8px;
       flex-shrink: 0;
     }
+    #playbackImgWrap img { width: 100%; height: 100%; object-fit: contain; }
+    #playbackMeta strong { display: block; font-size: 26px; font-weight: 800; color: var(--ink); }
+    #playbackMeta span { font-size: 14px; color: var(--mute); }
+
+    /* ---------- Searchable ISL Dictionary ---------- */
+    .dict-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .cat-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+    .cat-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-subtle);
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-pill.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .dict-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 12px;
+    }
+    .dict-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--line);
+      border-radius: 13px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 120ms ease, transform 120ms ease;
+    }
+    .dict-card:hover { border-color: var(--blue); transform: translateY(-1px); }
+    .dict-card.done { background: var(--green-bg); border-color: var(--green-line); }
+    .dict-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .dict-word { font-size: 16.5px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+    .dict-cat { font-size: 12px; color: var(--mute); margin-top: 2px; }
+    .live-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--green-ink);
+      background: var(--green-bg);
+      border: 1px solid var(--green-line);
+      padding: 3px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .dict-btns { display: flex; gap: 6px; margin-top: auto; flex-wrap: wrap; }
+    .mini-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg-subtle);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .mini-btn.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .mini-btn.blue:hover { background: var(--blue-hover); color: #fff; }
+
+    .dict-empty {
+      padding: 26px;
+      border: 1.5px dashed var(--line);
+      border-radius: 14px;
+      text-align: center;
+      color: var(--ink-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .dict-more-row { margin-top: 16px; display: flex; justify-content: center; }
 
     /* ---------- 3-Column Info Cards ---------- */
-    .info-grid {
-      margin-top: 40px;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 22px;
-    }
-    @media (max-width: 880px) {
-      .info-grid { grid-template-columns: minmax(0, 1fr); }
-    }
+    .info-grid { margin-top: 34px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 880px) { .info-grid { grid-template-columns: minmax(0, 1fr); } }
     .info-card {
       background: var(--bg-card);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 28px 30px 30px;
+      padding: 26px 28px;
       box-shadow: var(--shadow-sm);
-      font-size: 15.5px;
+      font-size: 15px;
       line-height: 1.6;
       color: var(--ink-soft);
     }
-    .info-card h2 {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ink);
-      margin-bottom: 16px;
-    }
-    .step-list { list-style: none; display: flex; flex-direction: column; gap: 13px; }
+    .info-card h2 { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); margin-bottom: 14px; }
+    .step-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
     .step-list li { display: flex; align-items: flex-start; gap: 10px; }
-    .step-num {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--blue-soft);
-      color: var(--blue);
-      font-size: 11px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-    .step-list strong { display: block; color: var(--ink); font-size: 13.5px; line-height: 1.25; }
-    .step-list span { font-size: 12.5px; color: var(--mute); }
-
+    .step-num { width: 23px; height: 23px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font-size: 11.5px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0; margin-top: 2px; }
+    .step-list strong { display: block; color: var(--ink); font-size: 14px; }
+    .step-list span { font-size: 13px; color: var(--mute); }
     .info-card p + p { margin-top: 12px; }
     .res-group + .res-group { margin-top: 16px; }
-    .res-group h3 { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
-    .res-group a {
-      display: block;
-      color: var(--blue);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 13.5px;
-      padding: 3px 0;
-    }
-    .res-group a:hover { text-decoration: underline; text-underline-offset: 3px; }
-    .res-group p { font-size: 12.5px; color: var(--mute); margin-top: 2px; }
+    .res-group h3 { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+    .res-group a { display: block; color: var(--blue); text-decoration: none; font-weight: 600; font-size: 14px; padding: 3px 0; }
+    .res-group a:hover { text-decoration: underline; }
+    .res-group p { font-size: 13px; color: var(--mute); }
 
     .home-footer {
       margin-top: 32px;
       padding-top: 18px;
       border-top: 1px solid var(--line);
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--mute);
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px 18px;
-      line-height: 1.5;
     }
-    .home-footer strong { color: var(--ink-soft); }
-    .home-footer a { text-decoration: underline; text-underline-offset: 2px; }
+    .home-footer a { text-decoration: underline; text-underline-offset: 2px; color: var(--ink-soft); }
 
     /* ---------- "Before you start" Modal ---------- */
-    #setup {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      display: none;
-      place-items: center;
-      background: rgba(15, 23, 42, 0.72);
-      padding: 16px;
-      backdrop-filter: blur(4px);
-    }
+    #setup { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: rgba(15, 23, 42, 0.72); padding: 16px; backdrop-filter: blur(4px); }
     #setup.on { display: grid; }
-    .setup-box {
-      background: var(--bg-card);
-      color: var(--ink);
-      max-width: 460px;
-      width: 100%;
-      padding: 28px 26px 24px;
-      border-radius: var(--radius);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow);
-    }
-    .setup-box h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.025em; }
-    .setup-box ol { margin: 16px 0 0 20px; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); }
+    .setup-box { background: var(--bg-card); color: var(--ink); max-width: 480px; width: 100%; padding: 28px 26px 24px; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); }
+    .setup-box h2 { font-size: 25px; font-weight: 800; letter-spacing: -0.025em; }
+    .setup-box ol { margin: 16px 0 0 20px; font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
     .setup-box li + li { margin-top: 8px; }
     .setup-actions { margin-top: 22px; display: flex; flex-direction: column; gap: 8px; }
-    .setup-actions button.go {
-      width: 100%;
-      padding: 13px;
-      border: 0;
-      border-radius: 10px;
-      background: var(--blue);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .setup-actions button.go:hover { background: var(--blue-hover); }
-    .setup-actions button.cancel {
-      background: none;
-      border: 0;
-      color: var(--mute);
-      font-size: 13px;
-      padding: 6px;
-      cursor: pointer;
-      text-decoration: underline;
-    }
+    .setup-actions button.go { width: 100%; padding: 14px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .setup-actions button.cancel { background: none; border: 0; color: var(--mute); font-size: 13px; padding: 6px; cursor: pointer; text-decoration: underline; }
 
-    /* ---------- Practice Studio Stage ---------- */
-    #stage {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: none;
-      background: var(--bg);
-      overflow-y: auto;
-    }
+    /* ---------- Interactive Practice Studio Stage ---------- */
+    #stage { position: fixed; inset: 0; z-index: 50; display: none; background: var(--bg); overflow-y: auto; }
     #stage.on { display: block; }
-    .stage-inner {
-      width: 100%;
-      padding: 16px clamp(20px, 2.4vw, 36px) 40px;
-    }
-    .stage-grid {
-      display: grid;
-      grid-template-columns: minmax(360px, 460px) minmax(0, 1fr);
-      gap: 20px;
-      align-items: stretch;
-    }
+    .stage-inner { width: 100%; padding: 16px clamp(18px, 2.4vw, 36px) 44px; }
+    .stage-grid { display: grid; grid-template-columns: minmax(360px, 470px) minmax(0, 1fr); gap: 20px; align-items: stretch; }
 
     #card {
       background: var(--bg-card);
@@ -540,160 +567,73 @@
       box-shadow: var(--shadow-sm);
       transition: background 180ms ease, border-color 180ms ease;
     }
-    #card.right {
-      background: var(--green-bg);
-      border-color: var(--green);
-    }
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--mute);
-    }
-    #card.right .card-top { color: var(--green-ink); }
+    #card.right { background: var(--green-bg); border-color: var(--green); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 600; color: var(--mute); }
     .card-acts { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; }
-    .card-acts button {
-      background: none;
-      border: 0;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink);
-      cursor: pointer;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      padding: 4px 0;
-    }
-    .card-acts #restart {
-      border: 1.5px solid var(--line);
-      border-radius: 8px;
-      padding: 5px 10px;
-      text-decoration: none;
-      line-height: 1.1;
-      background: var(--bg-card);
-    }
-    .card-acts #restart:hover { border-color: var(--blue); color: var(--blue); }
+    .card-acts button { background: none; border: 0; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .card-acts #restart { border: 1.5px solid var(--line); border-radius: 8px; padding: 5px 10px; text-decoration: none; background: var(--bg-card); }
 
-    #letter {
-      margin-top: 10px;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    #letterText {
-      font-size: clamp(46px, 6.8vw, 68px);
-      font-weight: 800;
-      line-height: 1.12;
-      letter-spacing: -0.04em;
-      color: var(--ink);
-    }
-    #letter.word #letterText {
-      font-size: clamp(30px, 4.8vw, 44px);
-      letter-spacing: 0.02em;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    #letter { margin-top: 10px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    #letterText { font-size: clamp(38px, 5.2vw, 60px); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; color: var(--ink); word-break: break-word; }
+    #letter.word #letterText { font-size: clamp(28px, 4.2vw, 42px); letter-spacing: 0.02em; display: flex; flex-wrap: wrap; gap: 6px; }
     .sl { min-width: 0.78em; padding-bottom: 3px; text-align: center; border-bottom: 4px solid var(--line); color: var(--mute); }
     .sl.done { color: var(--green); border-color: var(--green); }
     .sl.now { color: var(--blue); border-color: var(--blue); }
-    #card.right .sl { color: var(--green-ink); border-color: var(--green-ink); }
 
-    .check-wrap { display: inline-flex; align-items: center; gap: 8px; }
-    #kindTag {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--blue);
-      background: var(--blue-soft);
-      border: 1px solid var(--blue-line);
-      padding: 4px 10px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    #card.right #kindTag {
-      background: rgba(255, 255, 255, 0.75);
-      border-color: var(--green-line);
-      color: var(--green-ink);
-    }
-    #check {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--green);
-      color: #fff;
-      display: inline-grid;
-      place-items: center;
-      font-size: 13px;
-      font-weight: 700;
-      opacity: 0;
-      transform: scale(0.8);
-      transition: opacity 150ms ease, transform 150ms ease;
-    }
+    .check-wrap { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    #kindTag { font-size: 11px; font-weight: 700; color: var(--blue); background: var(--blue-soft); border: 1px solid var(--blue-line); padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.05em; }
+    #check { width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff; display: inline-grid; place-items: center; font-size: 13px; font-weight: 700; opacity: 0; transform: scale(0.8); transition: opacity 150ms ease, transform 150ms ease; }
     #card.right #check { opacity: 1; transform: scale(1); }
 
     #picWrap {
       margin: 12px 0;
       flex: 1 1 auto;
-      min-height: 210px;
+      min-height: 220px;
       display: grid;
       place-items: center;
       background: #ffffff;
       border: 1.5px solid var(--blue-line);
       border-radius: var(--radius-sm);
-      padding: 12px;
+      padding: 14px;
       overflow: hidden;
     }
-    #card.right #picWrap { border-color: var(--green-line); }
     #picWrap.hidden { visibility: hidden; }
     #picWrap.none { display: none; }
-    #pic { width: 100%; height: 100%; max-height: 240px; object-fit: contain; display: block; }
+    #pic { width: 100%; height: 100%; max-height: 270px; object-fit: contain; display: block; }
     #pic.shake { animation: shake 900ms ease-in-out infinite; }
     @keyframes shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
-    @media (prefers-reduced-motion: reduce) { #pic.shake { animation: none; } }
 
-    #tip { font-size: 14px; line-height: 1.5; color: var(--ink-soft); min-height: 2.8em; }
+    #wordPanel {
+      margin: 12px 0;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--blue-line);
+      background: var(--blue-soft);
+    }
+    #wordPanel.on { display: flex; }
+    .motion-bar-wrap { height: 8px; border-radius: 999px; background: rgba(15,23,42,0.12); overflow: hidden; }
+    .motion-bar { height: 100%; width: 0%; background: var(--blue); transition: width 100ms linear; }
+    .motion-meta { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+    .top3-list { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+
+    #tip { font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); min-height: 2.6em; }
     #tip.hidden { visibility: hidden; }
-    #card.right #tip { color: var(--green-ink); }
-    #state { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--mute); min-height: 1.4em; }
+    #state { margin-top: 8px; font-size: 13.5px; font-weight: 600; color: var(--mute); min-height: 1.4em; }
     #card.right #state { color: var(--green-ink); }
 
     .card-buttons { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
-    .card-buttons button {
-      padding: 11px 16px;
-      border-radius: 10px;
-      border: 1.5px solid var(--line);
-      background: var(--bg-card);
-      color: var(--ink);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
-    }
+    .card-buttons button { padding: 12px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg-card); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; }
     .card-buttons button:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
     .card-buttons button.main { background: var(--blue); border-color: var(--blue); color: #fff; }
-    .card-buttons button.main:hover:not(:disabled) { background: var(--blue-hover); border-color: var(--blue-hover); color: #fff; }
+    .card-buttons button.main:hover:not(:disabled) { background: var(--blue-hover); color: #fff; }
     .card-buttons button:disabled { opacity: 0.35; cursor: not-allowed; }
     .card-buttons.two { display: grid; grid-template-columns: 1fr 1fr; }
 
     .spell-own { display: flex; gap: 8px; width: 100%; margin-top: 4px; }
-    .spell-own input {
-      flex: 1;
-      min-width: 0;
-      padding: 11px 12px;
-      border: 1.5px solid var(--line);
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 600;
-      text-transform: uppercase;
-      color: var(--ink);
-      background: var(--bg-card);
-    }
-    .spell-own input:focus { outline: none; border-color: var(--blue); }
+    .spell-own input { flex: 1; min-width: 0; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 10px; font-size: 15px; font-weight: 600; text-transform: uppercase; color: var(--ink); background: var(--bg-card); }
 
     #camBox {
       position: relative;
@@ -707,118 +647,46 @@
     }
     #camBox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     #cam { display: none; }
-    .cam-label {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      z-index: 4;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(15, 23, 42, 0.72);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 999px;
-      backdrop-filter: blur(6px);
-      pointer-events: none;
-    }
+    .cam-label { position: absolute; top: 12px; left: 12px; z-index: 4; display: inline-flex; align-items: center; gap: 7px; background: rgba(15, 23, 42, 0.74); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px; backdrop-filter: blur(6px); pointer-events: none; }
     .cam-dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
     .cam-dot.live { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-    #status {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      padding: 24px;
-      text-align: center;
-      color: #f8fafc;
-      background: rgba(11, 15, 25, 0.88);
-    }
-    #statusText { font-size: 15px; max-width: 360px; line-height: 1.45; }
-    #status .load { display: block; width: min(220px, 70%); height: 5px; background: rgba(255, 255, 255, 0.18); border-radius: 999px; overflow: hidden; }
+    #status { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: #f8fafc; background: rgba(11, 15, 25, 0.88); }
+    #status .load { display: block; width: min(240px, 70%); height: 5px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
     #status[data-loading="0"] .load { display: none; }
     #loadBar { display: block; height: 100%; width: 0; background: #fff; transition: width 180ms linear; }
-    #retryCam {
-      display: none;
-      padding: 10px 18px;
-      border-radius: 9px;
-      border: 0;
-      background: var(--blue);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    #retryCam { display: none; padding: 10px 18px; border-radius: 9px; border: 0; background: var(--blue); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
     #retryCam.show { display: inline-block; }
 
-    /* Sign boxes grid */
-    .boxes-section { margin-top: 20px; }
-    .boxes-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .boxes-head h2 { font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
-    .boxes-legend { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--mute); }
-    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-    .legend-swatch { width: 11px; height: 11px; border-radius: 3px; border: 1.5px solid var(--line); background: #fff; }
-    .legend-swatch.active { border-color: var(--blue); }
-    .legend-swatch.done { border-color: var(--green); background: var(--green-bg); }
-
-    .boxes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; }
+    .boxes-section { margin-top: 22px; }
+    .boxes-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 12px; flex-wrap: wrap; }
+    .boxes-head h2 { font-size: 12.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
+    .boxes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 11px; }
     .boxes-grid + .boxes-head { margin-top: 18px; }
-    .sign-box {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 5px;
-      padding: 10px 8px 9px;
-      background: #ffffff;
-      border: 1.5px solid var(--line);
-      border-radius: 13px;
-      cursor: pointer;
-      transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
-    }
+    .sign-box { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 5px; padding: 10px 8px 9px; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; transition: border-color 120ms ease, transform 120ms ease; }
     .sign-box:hover { border-color: var(--blue); transform: translateY(-1px); }
-    .sign-box img { width: 72px; height: 72px; object-fit: contain; display: block; pointer-events: none; }
-    .sign-box .box-label { font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1; pointer-events: none; }
+    .sign-box img { width: 70px; height: 70px; object-fit: contain; display: block; pointer-events: none; }
+    .sign-box .box-label { font-size: 13.5px; font-weight: 700; color: #0f172a; line-height: 1; pointer-events: none; }
     .sign-box.now { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22); }
     .sign-box.done { background: #ecfdf5; border-color: var(--green); }
     .sign-box.done .box-label { color: #14532d; }
-    .sign-box.done.now { box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.3); }
-    .sign-box.done::after {
-      content: "✓";
-      position: absolute;
-      top: 4px;
-      right: 5px;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--green);
-      line-height: 1;
-    }
+    .sign-box.done::after { content: "✓"; position: absolute; top: 4px; right: 6px; font-size: 11px; font-weight: 800; color: var(--green); }
+
+    .word-chips-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .word-chip { padding: 8px 13px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg-card); color: var(--ink); font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .word-chip:hover { border-color: var(--blue); color: var(--blue); }
+    .word-chip.now { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .word-chip.done { background: var(--green-bg); border-color: var(--green); color: var(--green-ink); }
 
     @media (max-width: 900px) {
       .stage-grid { grid-template-columns: minmax(0, 1fr); }
       #camBox { order: 1; min-height: 360px; }
       #card { order: 2; min-height: auto; }
-      #pic { max-height: 190px; }
+      #pic { max-height: 200px; }
     }
     @media (max-width: 520px) {
       .preview-body { grid-template-columns: minmax(0, 1fr); }
-      .boxes-grid { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 7px; }
-      .sign-box img { width: 46px; height: 46px; }
-      #camBox { min-height: 300px; }
+      .boxes-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 7px; }
+      .sign-box img { width: 50px; height: 50px; }
     }
   </style>
 </head>
@@ -827,7 +695,6 @@
   <nav class="navbar" aria-label="Primary">
     <div class="nav-inner">
       <a class="nav-brand" href="#top">
-        <!-- Custom ZynSign hand mark with subtle Indian tricolor accent -->
         <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
           <rect width="36" height="36" rx="9" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
           <path d="M12.5 18.5V11a1.6 1.6 0 0 1 3.2 0v6m0-6.5V9.5a1.6 1.6 0 0 1 3.2 0v7m0-5v-1a1.6 1.6 0 0 1 3.2 0v7.5m0-3a1.6 1.6 0 0 1 3.2 0v4.5c0 4.5-3.1 7.8-7.4 7.8-3.6 0-6.6-2.3-7.6-5.7l-1.5-4.3a1.6 1.6 0 0 1 2.9-1.3l1 2" stroke="#1e3a8a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -843,27 +710,29 @@
 
       <div class="nav-links">
         <button type="button" id="navLearn">Learn Signs</button>
+        <button type="button" id="navWords">Word Studio</button>
+        <a href="#dictionary">Dictionary</a>
+        <a href="#builder">Sentence Builder</a>
         <button type="button" id="navChallenge">Challenge Mode</button>
         <button type="button" id="navSpell">Fingerspell</button>
         <a href="#resources">Deaf Educators</a>
-        <a href="#about">About</a>
       </div>
 
       <div class="nav-right">
         <button type="button" class="nav-cta" id="navStart">Open Studio</button>
-        <span class="nav-pill" aria-label="Language">English</span>
+        <span class="nav-pill">English</span>
         <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
       </div>
     </div>
   </nav>
 
-  <!-- Main Landing Page -->
+  <!-- Main Platform Page -->
   <main class="home" id="top">
     <section class="hero">
       <div>
-        <span class="badge">✨ Free, Private &amp; Web-Based · Indian Sign Language A–Z &amp; 1–10</span>
+        <span class="badge">✨ Free, Private &amp; Web-Based · Letters, 50 Live Words &amp; 329+ Searchable Signs</span>
         <h1>ZynSign — <span class="accent">Indian Sign Language</span></h1>
-        <p class="lede">Practice real-time hand signing directly from your laptop camera. Everything runs locally on your device — private, fast, and free.</p>
+        <p class="lede">Learn letters, numbers, moving ISL words, and full sentences right from your laptop camera — with live 2-hand tracking, searchable dictionary, voice output, and two-way playback.</p>
 
         <div class="privacy-box">
           <span aria-hidden="true">🔒</span>
@@ -875,55 +744,35 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
             Start Signing
           </button>
-          <button id="startQuiz" class="btn-outline" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
-            Test Yourself
-          </button>
-          <button id="startSpell" class="btn-outline" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8"/></svg>
-            Spell Words
-          </button>
+          <button id="startWords" class="btn-green" type="button">Word Studio (50 Live)</button>
+          <button id="startQuiz" class="btn-outline" type="button">Test Yourself</button>
+          <button id="startSpell" class="btn-outline" type="button">Spell Words</button>
+          <a href="#dictionary" class="btn-outline">Search Dictionary</a>
         </div>
-        <p class="hero-meta">Powered by Google MediaPipe &amp; custom 2-hand ISL model · No account or installation required</p>
+        <p class="hero-meta">Powered by Google MediaPipe, custom 2-hand ISL model (99.84% val), and INCLUDE-50 word model · No account required</p>
       </div>
 
-      <!-- Right Preview Showcase -->
+      <!-- Right Preview Card -->
       <div class="preview-card" aria-label="Studio preview">
         <div class="preview-title">
           <span>Live Studio Preview</span>
-          <span class="tag">2-Hand X-Ray Tracking</span>
+          <span class="tag">Letters + Words + Sentences</span>
         </div>
         <div class="preview-body">
           <div class="preview-cam">
-            <!-- Crisp vector X-Ray dual-hand wireframe illustration -->
             <svg viewBox="0 0 200 150" fill="none" aria-hidden="true">
               <g stroke="rgba(255,255,255,0.85)" stroke-width="2" stroke-linecap="round">
-                <!-- Left hand wireframe -->
-                <path d="M46 118 L52 92 L58 66 L64 48"/>
-                <path d="M52 92 L40 72 L30 56"/>
-                <path d="M52 92 L70 72 L78 52"/>
-                <path d="M58 96 L78 82 L90 66"/>
-                <path d="M54 108 L80 96 L94 84"/>
-                <!-- Right hand wireframe -->
-                <path d="M154 118 L148 92 L142 66 L136 48"/>
-                <path d="M148 92 L160 72 L170 56"/>
-                <path d="M148 92 L130 72 L122 52"/>
-                <path d="M142 96 L122 82 L110 66"/>
-                <path d="M146 108 L120 96 L106 84"/>
+                <path d="M46 118 L52 92 L58 66 L64 48"/><path d="M52 92 L40 72 L30 56"/><path d="M52 92 L70 72 L78 52"/><path d="M58 96 L78 82 L90 66"/><path d="M54 108 L80 96 L94 84"/>
+                <path d="M154 118 L148 92 L142 66 L136 48"/><path d="M148 92 L160 72 L170 56"/><path d="M148 92 L130 72 L122 52"/><path d="M142 96 L122 82 L110 66"/><path d="M146 108 L120 96 L106 84"/>
               </g>
               <g fill="#ffffff">
-                <circle cx="46" cy="118" r="3"/><circle cx="52" cy="92" r="3"/><circle cx="58" cy="66" r="2.6"/><circle cx="64" cy="48" r="2.6"/>
-                <circle cx="40" cy="72" r="2.6"/><circle cx="30" cy="56" r="2.6"/><circle cx="70" cy="72" r="2.6"/><circle cx="78" cy="52" r="2.6"/>
-                <circle cx="78" cy="82" r="2.6"/><circle cx="90" cy="66" r="2.6"/><circle cx="80" cy="96" r="2.6"/><circle cx="94" cy="84" r="2.6"/>
-                <circle cx="154" cy="118" r="3"/><circle cx="148" cy="92" r="3"/><circle cx="142" cy="66" r="2.6"/><circle cx="136" cy="48" r="2.6"/>
-                <circle cx="160" cy="72" r="2.6"/><circle cx="170" cy="56" r="2.6"/><circle cx="130" cy="72" r="2.6"/><circle cx="122" cy="52" r="2.6"/>
-                <circle cx="122" cy="82" r="2.6"/><circle cx="110" cy="66" r="2.6"/><circle cx="120" cy="96" r="2.6"/><circle cx="106" cy="84" r="2.6"/>
+                <circle cx="46" cy="118" r="3"/><circle cx="52" cy="92" r="3"/><circle cx="58" cy="66" r="2.6"/><circle cx="64" cy="48" r="2.6"/><circle cx="40" cy="72" r="2.6"/><circle cx="30" cy="56" r="2.6"/><circle cx="70" cy="72" r="2.6"/><circle cx="78" cy="52" r="2.6"/><circle cx="78" cy="82" r="2.6"/><circle cx="90" cy="66" r="2.6"/><circle cx="80" cy="96" r="2.6"/><circle cx="94" cy="84" r="2.6"/>
+                <circle cx="154" cy="118" r="3"/><circle cx="148" cy="92" r="3"/><circle cx="142" cy="66" r="2.6"/><circle cx="136" cy="48" r="2.6"/><circle cx="160" cy="72" r="2.6"/><circle cx="170" cy="56" r="2.6"/><circle cx="130" cy="72" r="2.6"/><circle cx="122" cy="52" r="2.6"/><circle cx="122" cy="82" r="2.6"/><circle cx="110" cy="66" r="2.6"/><circle cx="120" cy="96" r="2.6"/><circle cx="106" cy="84" r="2.6"/>
               </g>
               <rect x="20" y="34" width="160" height="96" rx="10" stroke="rgba(34,197,94,0.45)" stroke-width="1.5" stroke-dasharray="5 5"/>
             </svg>
             <span class="preview-cam-label"><i></i>X-Ray Skeleton Active</span>
           </div>
-
           <div class="preview-right">
             <div class="preview-sign">
               <img src="/static/illustrations/A.webp" alt="ISL Letter A">
@@ -931,10 +780,7 @@
               <span>ISL Letter A</span>
             </div>
             <div class="preview-match">
-              <div class="preview-match-text">
-                <strong>✓ Sign Matched!</strong>
-                <span>Hold briefly to continue</span>
-              </div>
+              <div><strong>✓ Sign Matched!</strong><span>Hold briefly to continue</span></div>
               <span class="ring" aria-hidden="true"></span>
             </div>
           </div>
@@ -942,22 +788,117 @@
       </div>
     </section>
 
-    <!-- 3-Column Clean Cards -->
+    <!-- Learning Paths & Progress Tracker -->
+    <section class="stats-strip" aria-label="Learning progress">
+      <div class="stat-card" id="statLetters">
+        <div class="stat-label">Level 1 · Alphabet</div>
+        <div class="stat-val" id="valLetters">0 / 26</div>
+        <div class="stat-bar"><div class="stat-fill" id="barLetters"></div></div>
+      </div>
+      <div class="stat-card" id="statNumbers">
+        <div class="stat-label">Level 2 · Numbers</div>
+        <div class="stat-val" id="valNumbers">0 / 10</div>
+        <div class="stat-bar"><div class="stat-fill" id="barNumbers"></div></div>
+      </div>
+      <div class="stat-card" id="statWords">
+        <div class="stat-label">Level 3 · Live Words</div>
+        <div class="stat-val" id="valWords">0 / 50</div>
+        <div class="stat-bar"><div class="stat-fill green" id="barWords"></div></div>
+      </div>
+      <div class="stat-card" id="statStreak">
+        <div class="stat-label">Daily Streak</div>
+        <div class="stat-val" id="valStreak">1 day</div>
+        <div class="stat-bar"><div class="stat-fill green" style="width:100%"></div></div>
+      </div>
+    </section>
+
+    <!-- Sentence Builder & Two-Way Text/Voice → Sign Playback -->
+    <section class="section-block" id="builder" aria-label="Sentence Builder and Two-Way Mode">
+      <div class="section-head">
+        <div>
+          <h2>Sentence Builder &amp; Two-Way Translator</h2>
+          <p>Combine signed words into full sentences, hear them spoken aloud, or type/speak any phrase to play back the ISL letter sequence.</p>
+        </div>
+      </div>
+
+      <div class="sentence-bar" id="sentenceBar">
+        <span class="sent-empty">Click "+ Sentence" on any dictionary word below, or sign words in Word Studio to build a sentence...</span>
+      </div>
+
+      <div class="sent-actions">
+        <button class="btn-primary" id="speakSentence" type="button">🔊 Speak Sentence</button>
+        <button class="btn-outline" id="playSentenceSigns" type="button">▶ Play as Signs</button>
+        <button class="btn-outline" id="copySentence" type="button">Copy</button>
+        <button class="btn-outline" id="undoSentence" type="button">Undo</button>
+        <button class="btn-outline" id="clearSentence" type="button">Clear</button>
+      </div>
+
+      <div class="quick-row">
+        <span class="quick-label">Quick add:</span>
+        <button class="chip-btn" data-add="Hello">Hello</button>
+        <button class="chip-btn" data-add="Good Morning">Good Morning</button>
+        <button class="chip-btn" data-add="I">I</button>
+        <button class="chip-btn" data-add="Happy">Happy</button>
+        <button class="chip-btn" data-add="Thank You">Thank You</button>
+        <button class="chip-btn" data-add="Please">Please</button>
+        <button class="chip-btn" data-add="Water">Water</button>
+        <button class="chip-btn" data-add="Help">Help</button>
+      </div>
+
+      <div class="twoway-row">
+        <input id="twowayInput" class="twoway-input" type="text" placeholder="Type any word or sentence to play back as ISL signs..." aria-label="Text to sign playback">
+        <button class="btn-outline" id="micBtn" type="button">🎤 Speak</button>
+        <button class="btn-primary" id="twowayPlay" type="button">▶ Play as Signs</button>
+        <button class="btn-outline" id="twowayStop" type="button" style="display:none;">Stop</button>
+      </div>
+
+      <div id="playbackBox" aria-live="polite">
+        <div id="playbackImgWrap"><img id="playbackImg" src="/static/illustrations/A.webp" alt=""></div>
+        <div id="playbackMeta">
+          <strong id="playbackWord">A</strong>
+          <span id="playbackSub">Ready</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Searchable ISL Dictionary -->
+    <section class="section-block" id="dictionary" aria-label="Searchable ISL Dictionary">
+      <div class="section-head">
+        <div>
+          <h2>Searchable ISL Dictionary</h2>
+          <p><span id="dictSummary">329+ words, phrases &amp; sentences</span> — including all <strong>50 live-camera tracked INCLUDE-50 words</strong>. Search anything below.</p>
+        </div>
+        <a href="http://www.islrtc.nic.in" target="_blank" rel="noopener" class="btn-outline">Official ISLRTC Dictionary →</a>
+      </div>
+
+      <div class="dict-controls">
+        <input id="dictSearch" class="search-input" type="search" placeholder="Search any word, phrase, or sentence (e.g. Hello, Hospital, Thank You, Happy, Mother)..." aria-label="Search ISL dictionary">
+        <button class="btn-outline" id="dictClear" type="button">Clear</button>
+      </div>
+
+      <div class="cat-bar" id="catBar"></div>
+      <div class="dict-grid" id="dictGrid"></div>
+      <div class="dict-more-row" id="dictMoreRow" style="display:none;">
+        <button class="btn-outline" id="dictMoreBtn" type="button">Show all matching results</button>
+      </div>
+    </section>
+
+    <!-- 3-Column Info Cards -->
     <section class="info-grid" aria-label="Details">
       <article class="info-card">
         <h2>How it works</h2>
         <ol class="step-list">
-          <li><span class="step-num">1</span><div><strong>Enable Laptop Camera</strong><span>On-device tracking, completely private.</span></div></li>
-          <li><span class="step-num">2</span><div><strong>Copy the Hand Sign</strong><span>Mirror the ISL illustration shown on screen.</span></div></li>
-          <li><span class="step-num">3</span><div><strong>Instant Feedback</strong><span>The panel and sign tile turn green when verified.</span></div></li>
-          <li><span class="step-num">4</span><div><strong>Challenge &amp; Fingerspell</strong><span>Test your memory without pictures or spell any word.</span></div></li>
+          <li><span class="step-num">1</span><div><strong>Enable Laptop Camera</strong><span>100% on-device MediaPipe hand tracking.</span></div></li>
+          <li><span class="step-num">2</span><div><strong>Letters, Numbers &amp; Words</strong><span>Learn A–Z, 1–10, and 50 moving INCLUDE-50 words.</span></div></li>
+          <li><span class="step-num">3</span><div><strong>Search Any Word</strong><span>Browse 329+ ISL entries, fingerspell anything, or speak aloud.</span></div></li>
+          <li><span class="step-num">4</span><div><strong>Build Sentences</strong><span>Combine words into sentences with two-way Text/Voice → Sign playback.</span></div></li>
         </ol>
       </article>
 
       <article class="info-card" id="about">
         <h2>About ZynSign</h2>
-        <p>ZynSign is created by <strong><a href="https://github.com/avinashreddych21" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none;">Avinash Reddy</a></strong> as a free, accessible way to practice Indian Sign Language (ISL) right from your laptop webcam — no accounts, no downloads, and no video ever leaves your browser.</p>
-        <p>Powered by a custom 2-hand neural model trained on real ISL dataset images (A–Z and 1–9), it works as an everyday practice companion alongside Deaf educators. The alphabet is just the first step into a rich, expressive language.</p>
+        <p>ZynSign is created by <strong><a href="https://github.com/avinashreddych21" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none;">Avinash Reddy</a></strong> as a free, accessible platform for learning Indian Sign Language (ISL) directly from your laptop webcam — no accounts, no downloads, and no video ever leaves your device.</p>
+        <p>Built on real ISL datasets (<strong>A–Z &amp; 1–9</strong> static landmarks at 99.84% val accuracy + <strong>INCLUDE-50</strong> moving word sequences), it's designed as an everyday practice companion alongside Deaf educators.</p>
       </article>
 
       <article class="info-card" id="resources">
@@ -998,7 +939,7 @@
     </div>
   </div>
 
-  <!-- Interactive Studio Stage -->
+  <!-- Interactive Practice Studio Stage -->
   <div id="stage" aria-label="ZynSign Practice Studio">
     <div class="stage-inner">
       <div class="stage-grid">
@@ -1006,6 +947,7 @@
           <div class="card-top">
             <span id="where">Sign 1 of 36</span>
             <span class="card-acts">
+              <button id="speakCurrent" type="button" title="Speak aloud">🔊 Speak</button>
               <button id="restart" type="button">Reset Progress</button>
               <button id="close" type="button">Close</button>
             </span>
@@ -1019,6 +961,11 @@
           </div>
           <div id="picWrap">
             <img id="pic" src="/static/illustrations/A.webp" alt="ISL hand sign for A">
+          </div>
+          <div id="wordPanel">
+            <div class="motion-meta"><span>30-Frame Motion Buffer</span><span id="motionCount">0 / 30</span></div>
+            <div class="motion-bar-wrap"><div class="motion-bar" id="motionBar"></div></div>
+            <div class="top3-list" id="wordTop3">Keep both hands in view and perform the sign clearly.</div>
           </div>
           <p id="tip"></p>
           <p id="state"></p>
@@ -1037,29 +984,32 @@
         </div>
       </div>
 
-      <section class="boxes-section" aria-label="Letters and numbers">
+      <!-- Tiles for Signs mode -->
+      <section class="boxes-section" id="signBoxesWrap" aria-label="Letters and numbers">
         <div class="boxes-head">
           <h2>Letters (A–Z)</h2>
-          <div class="boxes-legend">
-            <span class="legend-item"><span class="legend-swatch active"></span>Current</span>
-            <span class="legend-item"><span class="legend-swatch done"></span>Matched (<b id="doneCount">0</b>/36)</span>
-          </div>
+          <span style="font-size:12.5px;color:var(--mute);">Matched: <b id="doneCount">0</b>/36</span>
         </div>
         <div class="boxes-grid" id="letterBoxes"></div>
-
-        <div class="boxes-head">
-          <h2>Numbers (1–10)</h2>
-        </div>
+        <div class="boxes-head"><h2>Numbers (1–10)</h2></div>
         <div class="boxes-grid" id="numberBoxes"></div>
+      </section>
+
+      <!-- Searchable Word chips for Word Studio -->
+      <section class="boxes-section" id="wordChipsWrap" style="display:none;" aria-label="50 live-tracked ISL words">
+        <div class="boxes-head">
+          <h2>50 Live-Tracked ISL Words (INCLUDE-50)</h2>
+          <input id="studioWordFilter" class="search-input" style="flex:0 1 260px;padding:7px 12px;font-size:13px;" type="search" placeholder="Filter 50 words...">
+        </div>
+        <div class="word-chips-grid" id="wordChipsGrid"></div>
       </section>
     </div>
   </div>
 
 <script type="module">
 import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
-import { AlphabetModel, LETTERS } from "/static/asl-app/model.js";
+import { LETTERS } from "/static/asl-app/model.js";
 
-// English descriptions for Indian Sign Language (ISL) illustrations
 const TIPS = {
   A: "Touch both thumb tips together above closed fists to form the letter A.",
   B: "Curve both hands inward so fingertips and thumbs meet to form two loops.",
@@ -1087,12 +1037,9 @@ const TIPS = {
   X: "Cross your two extended index fingers like an X.",
   Y: "Touch your index finger into the open V gap of your other hand.",
   Z: "Place one flat hand horizontally against your upright flat palm.",
-  1: "Hold up your index finger for 1.",
-  2: "Hold up your index and middle fingers for 2.",
-  3: "Hold up three fingers (index, middle, ring) for 3.",
-  4: "Hold up four fingers with thumb folded in for 4.",
-  5: "Hold up all five fingers open for 5.",
-  6: "Hold up your pinky finger for 6.",
+  1: "Hold up your index finger for 1.", 2: "Hold up your index and middle fingers for 2.",
+  3: "Hold up three fingers (index, middle, ring) for 3.", 4: "Hold up four fingers with thumb folded in for 4.",
+  5: "Hold up all five fingers open for 5.", 6: "Hold up your pinky finger for 6.",
   7: "Extend your index finger sideways above your curled fist for 7.",
   8: "Raise your thumb, index, and middle fingers spread open for 8.",
   9: "Point your thumb down with the other four fingers curled in for 9.",
@@ -1111,12 +1058,9 @@ const $ = (id) => document.getElementById(id);
 const stage = $("stage"), card = $("card"), statusEl = $("status"), video = $("cam"), out = $("out"), camBox = $("camBox");
 const ctx = out.getContext("2d"), pic = $("pic");
 
-// ---------- theme toggle ----------
+// ---------- Theme toggle ----------
 const THEME_KEY = "zynsign-theme";
-try {
-  const savedTheme = localStorage.getItem(THEME_KEY);
-  if (savedTheme === "dark") document.documentElement.dataset.theme = "dark";
-} catch {}
+try { if (localStorage.getItem(THEME_KEY) === "dark") document.documentElement.dataset.theme = "dark"; } catch {}
 $("themeToggle").onclick = () => {
   const next = document.documentElement.dataset.theme === "dark" ? "" : "dark";
   if (next) document.documentElement.dataset.theme = next;
@@ -1124,34 +1068,186 @@ $("themeToggle").onclick = () => {
   try { localStorage.setItem(THEME_KEY, next || "light"); } catch {}
 };
 
-// ---------- models & preloading ----------
-const alphabet = new AlphabetModel(), numbers = new AlphabetModel();
-let islModel = null;
-
-function islFeatures(marks, flipX = false) {
-  const copy = marks.slice(0, 2).map((h) => flipX ? h.map((p) => ({ x: 1 - p.x, y: p.y })) : h);
-  copy.sort((a, b) => a[0].x - b[0].x);
-  const res = new Float32Array(84);
-  let off = 0;
-  for (const h of copy) {
-    const wx = h[0].x, wy = h[0].y;
-    let scale = 0;
-    for (let i = 0; i < h.length; i++) {
-      const ax = Math.abs(h[i].x - wx), ay = Math.abs(h[i].y - wy);
-      if (ax > scale) scale = ax;
-      if (ay > scale) scale = ay;
-    }
-    if (!scale) scale = 1;
-    for (let i = 0; i < h.length; i++) {
-      res[off++] = (h[i].x - wx) / scale;
-      res[off++] = (h[i].y - wy) / scale;
-    }
-  }
-  return res;
+// ---------- Text-to-Speech helper ----------
+function speak(text) {
+  if (!text || !("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.rate = 0.96;
+    u.lang = "en-IN";
+    speechSynthesis.speak(u);
+  } catch {}
 }
-function islForward(vec) {
+
+// ---------- Persistence: Letters/Numbers, Words, Streak, Sentence ----------
+const SAVE_KEY = "zynsign-isl-v1";
+const WORDS_KEY = "zynsign-words-v1";
+const STREAK_KEY = "zynsign-streak-v1";
+const learned = new Set((() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "[]"); } catch { return []; } })());
+const learnedWords = new Set((() => { try { return JSON.parse(localStorage.getItem(WORDS_KEY) || "[]"); } catch { return []; } })());
+const saveLearned = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify([...learned])); } catch {} updateStats(); };
+const saveWords = () => { try { localStorage.setItem(WORDS_KEY, JSON.stringify([...learnedWords])); } catch {} updateStats(); };
+
+function updateStreak() {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const data = JSON.parse(localStorage.getItem(STREAK_KEY) || "{}");
+    let count = data.count || 0;
+    if (data.last !== today) {
+      const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      count = data.last === yest ? count + 1 : 1;
+      localStorage.setItem(STREAK_KEY, JSON.stringify({ last: today, count }));
+    }
+    return Math.max(1, count);
+  } catch { return 1; }
+}
+const streakDays = updateStreak();
+
+function updateStats() {
+  const lc = LETTERS.filter((l) => learned.has(l)).length;
+  const nc = NUMBERS.filter((n) => learned.has(n)).length;
+  const wc = learnedWords.size;
+  $("valLetters").textContent = `${lc} / 26`;
+  $("barLetters").style.width = `${Math.round((lc / 26) * 100)}%`;
+  $("valNumbers").textContent = `${nc} / 10`;
+  $("barNumbers").style.width = `${Math.round((nc / 10) * 100)}%`;
+  $("valWords").textContent = `${wc} / 50`;
+  $("barWords").style.width = `${Math.round((wc / 50) * 100)}%`;
+  $("valStreak").textContent = `${streakDays} ${streakDays === 1 ? "day" : "days"}`;
+  $("doneCount").textContent = String(lc + nc);
+}
+
+// ---------- Sentence Builder ----------
+let sentenceWords = [];
+function renderSentence() {
+  const bar = $("sentenceBar");
+  if (!sentenceWords.length) {
+    bar.innerHTML = `<span class="sent-empty">Click "+ Sentence" on any dictionary word below, or sign words in Word Studio to build a sentence...</span>`;
+    return;
+  }
+  bar.innerHTML = "";
+  sentenceWords.forEach((w, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sent-chip";
+    btn.innerHTML = `${w} <span aria-hidden="true">×</span>`;
+    btn.onclick = () => { sentenceWords.splice(idx, 1); renderSentence(); };
+    bar.append(btn);
+  });
+}
+function addToSentence(word) {
+  if (!word) return;
+  sentenceWords.push(word);
+  renderSentence();
+}
+document.querySelectorAll("[data-add]").forEach((btn) => {
+  btn.onclick = () => addToSentence(btn.dataset.add);
+});
+$("speakSentence").onclick = () => {
+  const txt = sentenceWords.join(" ").trim();
+  if (txt) speak(txt);
+};
+$("copySentence").onclick = async () => {
+  const txt = sentenceWords.join(" ").trim();
+  if (!txt) return;
+  try { await navigator.clipboard.writeText(txt); } catch {}
+  $("copySentence").textContent = "Copied!";
+  setTimeout(() => { $("copySentence").textContent = "Copy"; }, 1400);
+};
+$("undoSentence").onclick = () => { sentenceWords.pop(); renderSentence(); };
+$("clearSentence").onclick = () => { sentenceWords = []; renderSentence(); };
+
+// ---------- Two-Way Playback (Text / Voice → ISL Sign Sequence) ----------
+let playTimer = null;
+function stopPlayback() {
+  if (playTimer) { clearInterval(playTimer); playTimer = null; }
+  $("twowayStop").style.display = "none";
+}
+function playTextAsSigns(rawText) {
+  stopPlayback();
+  const clean = (rawText || "").toUpperCase().replace(/[^A-Z0-9\s]/g, "").trim();
+  if (!clean) return;
+  const seq = [];
+  for (const word of clean.split(/\s+/)) {
+    for (const ch of word) seq.push({ ch, word });
+    seq.push({ ch: null, word }); // short pause between words
+  }
+  let idx = 0;
+  $("playbackBox").classList.add("on");
+  $("twowayStop").style.display = "";
+  const step = () => {
+    if (idx >= seq.length) {
+      $("playbackSub").textContent = `Finished playing "${clean}"`;
+      stopPlayback();
+      return;
+    }
+    const item = seq[idx++];
+    if (!item.ch) {
+      $("playbackWord").textContent = "·";
+      $("playbackSub").textContent = `Next word...`;
+      return;
+    }
+    $("playbackImg").src = illuSrc(item.ch);
+    $("playbackImg").alt = `ISL sign for ${item.ch}`;
+    $("playbackWord").textContent = item.ch;
+    $("playbackSub").textContent = `Word: ${item.word} (${idx} / ${seq.length})`;
+  };
+  step();
+  playTimer = setInterval(step, 850);
+}
+$("twowayPlay").onclick = () => playTextAsSigns($("twowayInput").value);
+$("playSentenceSigns").onclick = () => {
+  const txt = sentenceWords.join(" ").trim();
+  if (txt) { $("twowayInput").value = txt; playTextAsSigns(txt); }
+};
+$("twowayStop").onclick = stopPlayback;
+
+// Voice input (Web Speech API)
+$("micBtn").onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert("Voice input is supported in Chrome and Edge browsers."); return; }
+  const rec = new SR();
+  rec.lang = "en-IN";
+  rec.interimResults = false;
+  $("micBtn").textContent = "Listening...";
+  rec.onresult = (e) => {
+    const t = e.results?.[0]?.[0]?.transcript || "";
+    $("twowayInput").value = t;
+    if (t) playTextAsSigns(t);
+  };
+  rec.onend = () => { $("micBtn").textContent = "🎤 Speak"; };
+  rec.onerror = () => { $("micBtn").textContent = "🎤 Speak"; };
+  rec.start();
+};
+
+// ---------- Models (Letters/Numbers MLP + INCLUDE-50 Word Motion MLP) ----------
+let islModel = null;
+let wordModel = null;
+let dictEntries = [];
+let activeCat = "All";
+let showAllDict = false;
+
+function normHandArr(h) {
+  const wx = h[0].x, wy = h[0].y;
+  let scale = 0;
+  for (let i = 0; i < h.length; i++) {
+    const ax = Math.abs(h[i].x - wx), ay = Math.abs(h[i].y - wy);
+    if (ax > scale) scale = ax;
+    if (ay > scale) scale = ay;
+  }
+  if (!scale) scale = 1;
+  const out = new Float32Array(42);
+  for (let i = 0; i < h.length; i++) {
+    out[i * 2] = (h[i].x - wx) / scale;
+    out[i * 2 + 1] = (h[i].y - wy) / scale;
+  }
+  return out;
+}
+
+function runMLP(model, vec) {
   let a = vec;
-  const layers = islModel.layers;
+  const layers = model.layers;
   for (let li = 0; li < layers.length; li++) {
     const { w, b } = layers[li];
     const res = new Float32Array(b.length);
@@ -1171,17 +1267,159 @@ function islForward(vec) {
   for (let i = 0; i < a.length; i++) { probs[i] = Math.exp(a[i] - maxLogit); sum += probs[i]; }
   let bestIdx = 0;
   for (let i = 0; i < probs.length; i++) { probs[i] /= sum; if (probs[i] > probs[bestIdx]) bestIdx = i; }
-  return { label: islModel.labels[bestIdx], conf: probs[bestIdx], probs };
+  return { label: model.labels[bestIdx], conf: probs[bestIdx], probs };
+}
+
+function islFeatures(marks, flipX = false) {
+  const copy = marks.slice(0, 2).map((h) => flipX ? h.map((p) => ({ x: 1 - p.x, y: p.y })) : h);
+  copy.sort((a, b) => a[0].x - b[0].x);
+  const res = new Float32Array(84);
+  let off = 0;
+  for (const h of copy) {
+    const n = normHandArr(h);
+    res.set(n, off);
+    off += 42;
+  }
+  return res;
 }
 function islPredict(marks) {
   if (!islModel || !marks?.length) return null;
-  const p1 = islForward(islFeatures(marks, false));
-  const p2 = islForward(islFeatures(marks, true));
+  const p1 = runMLP(islModel, islFeatures(marks, false));
+  const p2 = runMLP(islModel, islFeatures(marks, true));
   return p2.conf > p1.conf ? p2 : p1;
 }
 
-const hasData = (s) => (islModel && islModel.labels.includes(s)) || s === "10" || (isNumber(s) ? numbers : alphabet).count(s) > 0;
+// 30-frame motion buffer for INCLUDE-50 Word Studio
+let wordBuffer = [];
+function pushWordFrame(marks) {
+  const frame = new Float32Array(84);
+  const copy = (marks || []).slice(0, 2).sort((a, b) => a[0].x - b[0].x);
+  if (copy[0]) frame.set(normHandArr(copy[0]), 0);
+  if (copy[1]) frame.set(normHandArr(copy[1]), 42);
+  wordBuffer.push(frame);
+  if (wordBuffer.length > 30) wordBuffer.shift();
+}
+function predictWordSequence() {
+  if (!wordModel || wordBuffer.length < 18) return null;
+  const T = wordBuffer.length;
+  const feat = new Float32Array(252);
+  // Mean
+  for (let t = 0; t < T; t++) for (let d = 0; d < 84; d++) feat[d] += wordBuffer[t][d];
+  for (let d = 0; d < 84; d++) feat[d] /= T;
+  // Std
+  for (let t = 0; t < T; t++) for (let d = 0; d < 84; d++) {
+    const e = wordBuffer[t][d] - feat[d];
+    feat[84 + d] += e * e;
+  }
+  for (let d = 0; d < 84; d++) feat[84 + d] = Math.sqrt(feat[84 + d] / T);
+  // Delta (end - start)
+  const win = Math.min(6, Math.floor(T / 2));
+  for (let d = 0; d < 84; d++) {
+    let s0 = 0, s1 = 0;
+    for (let k = 0; k < win; k++) { s0 += wordBuffer[k][d]; s1 += wordBuffer[T - 1 - k][d]; }
+    feat[168 + d] = (s1 - s0) / win;
+  }
+  // Standardize
+  const { mean, std } = wordModel;
+  for (let i = 0; i < 252; i++) feat[i] = (feat[i] - mean[i]) / std[i];
+  const res = runMLP(wordModel, feat);
+  const ranked = Array.from(res.probs)
+    .map((p, i) => ({ label: wordModel.labels[i], conf: p }))
+    .sort((a, b) => b.conf - a.conf)
+    .slice(0, 3);
+  return { ...res, top3: ranked };
+}
 
+// ---------- Searchable Dictionary UI ----------
+function renderCategories() {
+  const cats = ["All", "Live Camera (50)", ...new Set(dictEntries.map((e) => e.category))];
+  const bar = $("catBar");
+  bar.innerHTML = "";
+  cats.forEach((cat) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `cat-pill ${activeCat === cat ? "on" : ""}`;
+    b.textContent = cat;
+    b.onclick = () => { activeCat = cat; showAllDict = false; renderCategories(); renderDictionary(); };
+    bar.append(b);
+  });
+}
+
+function renderDictionary() {
+  const q = ($("dictSearch").value || "").trim().toLowerCase();
+  const list = dictEntries.filter((e) => {
+    const catOk = activeCat === "All" || (activeCat === "Live Camera (50)" ? e.trained : e.category === activeCat);
+    const qOk = !q || e.word.toLowerCase().includes(q) || e.category.toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+
+  const grid = $("dictGrid");
+  grid.innerHTML = "";
+  if (!list.length) {
+    $("dictMoreRow").style.display = "none";
+    const safeQ = ($("dictSearch").value || "").trim();
+    const div = document.createElement("div");
+    div.className = "dict-empty";
+    div.style.gridColumn = "1 / -1";
+    div.innerHTML = `<p><strong>"${safeQ}"</strong> isn't in the local 329-word list yet — you can fingerspell it right now or search the official ISLRTC dictionary.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+        <button class="btn-primary" type="button" id="spellMissing">Fingerspell "${safeQ}"</button>
+        <a class="btn-outline" href="http://www.islrtc.nic.in" target="_blank" rel="noopener">Search ISLRTC →</a>
+      </div>`;
+    grid.append(div);
+    const sm = $("spellMissing");
+    if (sm) sm.onclick = () => {
+      const cleaned = safeQ.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 12);
+      if (cleaned) launchWordSpell(cleaned);
+    };
+    return;
+  }
+
+  const limit = showAllDict || q ? list.length : 28;
+  list.slice(0, limit).forEach((e) => {
+    const cardEl = document.createElement("div");
+    cardEl.className = `dict-card ${learnedWords.has(e.word) ? "done" : ""}`;
+    cardEl.innerHTML = `<div class="dict-top">
+      <div><div class="dict-word">${e.word}</div><div class="dict-cat">${e.category}</div></div>
+      ${e.trained ? `<span class="live-badge">● Live</span>` : ""}
+    </div>
+    <div class="dict-btns">
+      <button type="button" class="mini-btn blue" data-act="practice">${e.trained ? "Practice Live" : "Play Signs"}</button>
+      <button type="button" class="mini-btn" data-act="add">+ Sentence</button>
+      <button type="button" class="mini-btn" data-act="speak" aria-label="Speak ${e.word}">🔊</button>
+    </div>`;
+    cardEl.querySelector('[data-act="practice"]').onclick = () => {
+      if (e.trained && wordModel) {
+        const idx = wordModel.labels.indexOf(e.word);
+        if (idx >= 0) { launch("word", idx); return; }
+      }
+      $("twowayInput").value = e.word;
+      $("builder").scrollIntoView({ behavior: "smooth" });
+      playTextAsSigns(e.word);
+    };
+    cardEl.querySelector('[data-act="add"]').onclick = () => {
+      addToSentence(e.word);
+      const b = cardEl.querySelector('[data-act="add"]');
+      b.textContent = "Added ✓";
+      setTimeout(() => { b.textContent = "+ Sentence"; }, 1100);
+    };
+    cardEl.querySelector('[data-act="speak"]').onclick = () => speak(e.word);
+    grid.append(cardEl);
+  });
+
+  if (list.length > limit) {
+    $("dictMoreRow").style.display = "flex";
+    $("dictMoreBtn").textContent = `Show all ${list.length} results`;
+  } else {
+    $("dictMoreRow").style.display = "none";
+  }
+}
+
+$("dictSearch").addEventListener("input", renderDictionary);
+$("dictClear").onclick = () => { $("dictSearch").value = ""; activeCat = "All"; showAllDict = false; renderCategories(); renderDictionary(); };
+$("dictMoreBtn").onclick = () => { showAllDict = true; renderDictionary(); };
+
+// ---------- Asset Loading ----------
 const loads = {};
 function download(url, guess) {
   const item = loads[url] = { got: 0, total: guess };
@@ -1214,20 +1452,29 @@ function showProgress() {
   if (statusEl.dataset.loading === "1") $("statusText").textContent = `Loading hand tracking... ${pct}%`;
 }
 
-const modelBytes = download(MODEL, 7.8e6);
-const wasmWarm = download(WASM + "/vision_wasm_internal.wasm", 9.4e6).catch(() => null);
-const dataReady = Promise.all([
-  download("/static/asl-app/data.json", 3e6).then((b) => JSON.parse(new TextDecoder().decode(b))).then((data) => {
-    for (const [sign, frames] of Object.entries(data.samples || {})) (isNumber(sign) ? numbers : alphabet).samples[sign] = frames;
-    alphabet.strokes = data.strokes || {};
-    alphabet.cache = numbers.cache = null;
-  }).catch(() => null),
-  download("/static/isl_model.json", 8e5).then((b) => {
-    islModel = JSON.parse(new TextDecoder().decode(b));
-  }).catch(() => { islModel = null; }),
-]);
+// Load dictionary immediately for main page search
+fetch("/static/isl_dictionary.json").then((r) => r.json()).then((d) => {
+  dictEntries = d.entries || [];
+  $("dictSummary").textContent = `${dictEntries.length} words, phrases & sentences`;
+  renderCategories();
+  renderDictionary();
+}).catch(() => {});
 
-// ---------- layout ----------
+let modelBytesPromise = null, wasmWarmPromise = null, dataReadyPromise = null;
+function ensureDownloads() {
+  if (!modelBytesPromise) modelBytesPromise = download(MODEL, 7.8e6);
+  if (!wasmWarmPromise) wasmWarmPromise = download(WASM + "/vision_wasm_internal.wasm", 9.4e6).catch(() => null);
+  if (!dataReadyPromise) dataReadyPromise = Promise.all([
+    download("/static/isl_model.json", 8e5).then((b) => { islModel = JSON.parse(new TextDecoder().decode(b)); }).catch(() => { islModel = null; }),
+    download("/static/include50_model.json", 1.5e6).then((b) => {
+      wordModel = JSON.parse(new TextDecoder().decode(b));
+      buildWordChips();
+    }).catch(() => { wordModel = null; }),
+  ]);
+  return dataReadyPromise;
+}
+
+// ---------- Layout & Hand Tracking ----------
 let W = 0, H = 0, dpr = 1, layout = { offX: 0, offY: 0, dispW: 0, dispH: 0 };
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1243,12 +1490,11 @@ new ResizeObserver(resize).observe(camBox);
 const toScreen = (p) => [layout.offX + (1 - p.x) * layout.dispW, layout.offY + p.y * layout.dispH];
 const distance = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 
-// ---------- tracking (both hands for white X-Ray skeleton) ----------
 let landmarker = null;
 async function setupTracking() {
-  await wasmWarm;
+  await wasmWarmPromise;
   const files = await FilesetResolver.forVisionTasks(WASM);
-  const buffer = await modelBytes;
+  const buffer = await modelBytesPromise;
   const options = (delegate) => ({
     baseOptions: { modelAssetBuffer: buffer, delegate },
     runningMode: "VIDEO",
@@ -1261,58 +1507,65 @@ async function setupTracking() {
   catch { landmarker = await HandLandmarker.createFromOptions(files, options("CPU")); }
 }
 
-// ---------- studio state: learn / quiz / spellPick / spell / done ----------
-const SAVE_KEY = "zynsign-isl-v1";
-const learned = new Set((() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "[]"); } catch { return []; } })());
-const saveLearned = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify([...learned])); } catch {} };
+// ---------- Studio State ----------
 const shuffle = (list) => {
   const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 };
-
-const game = { mode: "learn", index: 0, quiz: [], quizAt: 0, hinted: new Set(), skipped: new Set(), isHint: false, spell: { word: "", at: 0 }, rightAt: 0 };
-const target = () => game.mode === "quiz" ? game.quiz[game.quizAt] : game.mode === "spell" ? game.spell.word[game.spell.at] : DECK[game.index];
+const game = { mode: "learn", index: 0, wordIdx: 0, quiz: [], quizAt: 0, hinted: new Set(), skipped: new Set(), isHint: false, spell: { word: "", at: 0 }, rightAt: 0 };
+const target = () => {
+  if (game.mode === "word") return wordModel?.labels[game.wordIdx] || "Hello";
+  if (game.mode === "quiz") return game.quiz[game.quizAt];
+  if (game.mode === "spell") return game.spell.word[game.spell.at];
+  return DECK[game.index];
+};
 
 function button(label, onClick, isMain = false, disabled = false) {
   const b = document.createElement("button");
-  b.type = "button";
-  b.textContent = label;
-  b.onclick = onClick;
-  b.disabled = disabled;
+  b.type = "button"; b.textContent = label; b.onclick = onClick; b.disabled = disabled;
   if (isMain) b.className = "main";
   return b;
 }
 
 function buildBoxesOnce() {
-  const letterEl = $("letterBoxes");
-  const numEl = $("numberBoxes");
-  const makeBox = (sign, i) => {
+  const letterEl = $("letterBoxes"), numEl = $("numberBoxes");
+  DECK.forEach((sign, i) => {
     const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "sign-box";
-    btn.dataset.i = String(i);
-    btn.dataset.sign = sign;
-    btn.setAttribute("aria-label", `Open ${isNumber(sign) ? "number" : "letter"} ${sign}`);
+    btn.type = "button"; btn.className = "sign-box"; btn.dataset.i = String(i); btn.dataset.sign = sign;
     btn.innerHTML = `<img src="${illuSrc(sign)}" alt="${sign}" loading="lazy"><span class="box-label">${sign}</span>`;
     btn.addEventListener("click", () => go(i));
-    return btn;
-  };
-  DECK.forEach((sign, i) => { (isNumber(sign) ? numEl : letterEl).appendChild(makeBox(sign, i)); });
+    (isNumber(sign) ? numEl : letterEl).appendChild(btn);
+  });
 }
+
+function buildWordChips() {
+  if (!wordModel) return;
+  const grid = $("wordChipsGrid");
+  const filter = ($("studioWordFilter").value || "").trim().toLowerCase();
+  grid.innerHTML = "";
+  wordModel.labels.forEach((w, i) => {
+    if (filter && !w.toLowerCase().includes(filter)) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `word-chip ${game.mode === "word" && game.wordIdx === i ? "now" : ""} ${learnedWords.has(w) ? "done" : ""}`;
+    b.textContent = w;
+    b.onclick = () => goWord(i);
+    grid.append(b);
+  });
+}
+$("studioWordFilter").addEventListener("input", buildWordChips);
 
 function syncBoxes() {
   const now = game.mode === "learn" ? game.index : -1;
   document.querySelectorAll(".sign-box").forEach((el) => {
-    const i = Number(el.dataset.i);
-    const sign = el.dataset.sign;
-    el.classList.toggle("done", learned.has(sign));
-    el.classList.toggle("now", i === now);
+    el.classList.toggle("done", learned.has(el.dataset.sign));
+    el.classList.toggle("now", Number(el.dataset.i) === now);
   });
-  $("doneCount").textContent = String(DECK.filter((s) => learned.has(s)).length);
+  $("signBoxesWrap").style.display = game.mode === "word" ? "none" : "";
+  $("wordChipsWrap").style.display = game.mode === "word" ? "" : "none";
+  if (game.mode === "word") buildWordChips();
+  updateStats();
 }
 
 function render() {
@@ -1321,12 +1574,27 @@ function render() {
   buttons.classList.remove("two");
   $("letter").classList.toggle("word", game.mode === "spell");
   $("picWrap").classList.remove("hidden", "none");
+  $("wordPanel").classList.remove("on");
   $("tip").classList.remove("hidden");
   $("kindTag").style.display = "";
   const letter = target();
-  card.classList.toggle("right", !!game.rightAt || (game.mode === "learn" && learned.has(letter)));
+  card.classList.toggle("right", !!game.rightAt || (game.mode === "learn" && learned.has(letter)) || (game.mode === "word" && learnedWords.has(letter)));
 
-  if (game.mode === "spellPick") {
+  if (game.mode === "word") {
+    const total = wordModel?.labels.length || 50;
+    $("where").textContent = `Word ${game.wordIdx + 1} of ${total}`;
+    $("letterText").textContent = letter;
+    $("kindTag").textContent = "ISL Word";
+    $("picWrap").classList.add("none");
+    $("wordPanel").classList.add("on");
+    $("tip").textContent = `Perform the moving ISL sign for "${letter}" clearly in front of your camera.`;
+    $("state").textContent = game.rightAt ? "Word matched!" : learnedWords.has(letter) ? "Matched previously. Practice again or press Next." : "Tracking 30-frame motion window...";
+    buttons.append(
+      button("Prev", () => goWord((game.wordIdx - 1 + total) % total)),
+      button("+ Sentence", () => addToSentence(letter)),
+      button("Next", () => goWord((game.wordIdx + 1) % total), true)
+    );
+  } else if (game.mode === "spellPick") {
     $("where").textContent = "Fingerspell";
     $("letterText").textContent = "Spell";
     $("kindTag").style.display = "none";
@@ -1336,51 +1604,28 @@ function render() {
     for (const w of SPELL_WORDS) buttons.append(button(w, () => startSpell(w)));
     const own = document.createElement("form");
     own.className = "spell-own";
-    own.innerHTML = `<input id="ownWord" maxlength="12" placeholder="Your own word" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Your own word"><button class="main" type="submit">Spell it</button>`;
-    own.onsubmit = (e) => {
-      e.preventDefault();
-      const w = $("ownWord").value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 12);
-      if (w) startSpell(w);
-      else $("ownWord").focus();
-    };
-    buttons.append(own);
-    buttons.append(button("Back to Signs", () => go(0)));
+    own.innerHTML = `<input id="ownWord" maxlength="12" placeholder="Your own word" autocomplete="off" autocapitalize="characters"><button class="main" type="submit">Spell it</button>`;
+    own.onsubmit = (e) => { e.preventDefault(); const w = $("ownWord").value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 12); if (w) startSpell(w); else $("ownWord").focus(); };
+    buttons.append(own, button("Back to Signs", () => go(0)));
   } else if (game.mode === "spell") {
-    const { word, at } = game.spell;
-    const done = at >= word.length;
+    const { word, at } = game.spell, done = at >= word.length;
     $("where").textContent = done ? "Fingerspell" : `Fingerspell · letter ${at + 1} of ${word.length}`;
     $("letterText").innerHTML = [...word].map((l, i) => `<span class="sl ${i < at || (i === at && game.rightAt) ? "done" : i === at ? "now" : ""}">${l}</span>`).join("");
     $("kindTag").style.display = "none";
-    if (done || !game.isHint) {
-      $("picWrap").classList.add("hidden");
-      $("tip").classList.add("hidden");
-    }
+    if (done || !game.isHint) { $("picWrap").classList.add("hidden"); $("tip").classList.add("hidden"); }
     if (done) $("picWrap").classList.add("none");
     $("tip").textContent = done ? "" : (TIPS[letter] || "");
     $("state").textContent = done ? `Well done! You spelled ${word}.` : game.rightAt ? "Matched!" : `Sign ${letter}.`;
-    if (done) {
-      buttons.append(button("Try another word", spellPick, true), button("Back to Signs", () => go(0)));
-    } else {
-      buttons.append(
-        button(game.isHint ? "Hide hint" : "Hint", () => { game.isHint = !game.isHint; render(); }),
-        button("Skip letter", nextSpell),
-        button("New word", spellPick)
-      );
-    }
+    if (done) buttons.append(button("+ Sentence", () => addToSentence(word)), button("Try another word", spellPick, true), button("Back to Signs", () => go(0)));
+    else buttons.append(button(game.isHint ? "Hide hint" : "Hint", () => { game.isHint = !game.isHint; render(); }), button("Skip letter", nextSpell), button("New word", spellPick));
   } else if (game.mode === "quiz") {
     $("where").textContent = `Challenge ${game.quizAt + 1} of ${game.quiz.length}`;
     $("letterText").textContent = letter;
     $("kindTag").textContent = isNumber(letter) ? "Number" : "Letter";
-    if (!game.isHint) {
-      $("picWrap").classList.add("hidden");
-      $("tip").classList.add("hidden");
-    }
+    if (!game.isHint) { $("picWrap").classList.add("hidden"); $("tip").classList.add("hidden"); }
     $("tip").textContent = TIPS[letter] || "";
     $("state").textContent = game.rightAt ? "Sign matched!" : "Sign it.";
-    buttons.append(
-      button(game.isHint ? "Hide hint" : "Hint", () => { game.isHint = !game.isHint; if (game.isHint) game.hinted.add(letter); render(); }),
-      button("Skip", () => { game.skipped.add(letter); nextQuiz(); })
-    );
+    buttons.append(button(game.isHint ? "Hide hint" : "Hint", () => { game.isHint = !game.isHint; if (game.isHint) game.hinted.add(letter); render(); }), button("Skip", () => { game.skipped.add(letter); nextQuiz(); }));
   } else if (game.mode === "done") {
     const clean = game.quiz.length - game.hinted.size - game.skipped.size;
     $("where").textContent = "Challenge Complete";
@@ -1390,41 +1635,33 @@ function render() {
     const work = [...new Set([...game.hinted, ...game.skipped])].sort();
     $("tip").textContent = `${clean} without a hint${game.hinted.size ? `, ${game.hinted.size} with a hint` : ""}${game.skipped.size ? `, ${game.skipped.size} skipped` : ""}.${work.length ? ` Work on: ${work.join(" ")}` : " Every sign, no help!"}`;
     $("state").textContent = "";
-    buttons.append(button("Spell FAMILY", () => startSpell("FAMILY"), true), button("Try Again", startQuiz), button("Back to Signs", () => go(0)));
+    buttons.append(button("Word Studio", () => goWord(0), true), button("Try Again", startQuiz), button("Back to Signs", () => go(0)));
   } else {
     $("where").textContent = `Sign ${game.index + 1} of ${DECK.length}`;
     $("letterText").textContent = letter;
     $("kindTag").textContent = isNumber(letter) ? "Number" : "Letter";
     $("tip").textContent = TIPS[letter] || "";
-    $("state").textContent = game.rightAt
-      ? "Sign matched! Moving on..."
-      : learned.has(letter)
-        ? "Completed. Hold the sign again or press Next."
-        : letter === "10"
-          ? "Make a thumbs up and shake it side to side."
-          : "Mirror this ISL sign and hold it briefly.";
+    $("state").textContent = game.rightAt ? "Sign matched! Moving on..." : learned.has(letter) ? "Completed. Hold the sign again or press Next." : letter === "10" ? "Make a thumbs up and shake it side to side." : "Mirror this ISL sign and hold it briefly.";
     buttons.classList.add("two");
-    buttons.append(
-      button("Prev", () => go(game.index - 1), false, game.index === 0),
-      button(game.index === LAST ? "Start Challenge" : "Next", () => (game.index === LAST ? startQuiz() : go(game.index + 1)), true)
-    );
+    buttons.append(button("Prev", () => go(game.index - 1), false, game.index === 0), button(game.index === LAST ? "Start Challenge" : "Next", () => (game.index === LAST ? startQuiz() : go(game.index + 1)), true));
   }
-
   drawPicture();
   syncBoxes();
 }
 
 function go(i) { game.mode = "learn"; game.index = Math.max(0, Math.min(LAST, i)); reset(); render(); }
-function startQuiz() { game.mode = "quiz"; game.quiz = shuffle(DECK.filter(hasData)); game.quizAt = 0; game.hinted = new Set(); game.skipped = new Set(); reset(); render(); }
+function goWord(i) { game.mode = "word"; game.wordIdx = i; wordBuffer = []; reset(); render(); }
+function startQuiz() { game.mode = "quiz"; game.quiz = shuffle(DECK); game.quizAt = 0; game.hinted = new Set(); game.skipped = new Set(); reset(); render(); }
 function nextQuiz() { game.quizAt++; reset(); if (game.quizAt >= game.quiz.length) game.mode = "done"; render(); }
 function spellPick() { game.mode = "spellPick"; reset(); render(); }
 function startSpell(word) { game.mode = "spell"; game.spell = { word, at: 0 }; reset(); render(); }
 function nextSpell() { game.spell.at++; reset(); if (game.spell.at >= game.spell.word.length) game.rightAt = performance.now(); render(); }
 
+function reset() { game.rightAt = 0; game.isHint = false; read.history = []; read.shown = null; read.hold = null; read.trail = []; read.firstSeen = 0; }
 function isShaking(now) {
   const run = read.trail.filter((q) => now - q.t < 1600);
   if (run.length < 8) return false;
-  const palm = run.reduce((sum, q) => sum + q.size, 0) / run.length, need = palm * 0.16;
+  const palm = run.reduce((s, q) => s + q.size, 0) / run.length, need = palm * 0.16;
   let turns = 0, dir = 0, ext = run[0].tips[4][0];
   for (const q of run) {
     const x = q.tips[4][0];
@@ -1434,51 +1671,37 @@ function isShaking(now) {
   }
   return turns >= 2;
 }
-
-function reset() {
-  game.rightAt = 0;
-  game.isHint = false;
-  read.history = [];
-  read.shown = null;
-  read.hold = null;
-  read.trail = [];
-  read.firstSeen = 0;
-}
-
 function gotIt(now) {
   if (game.rightAt) return;
   game.rightAt = now;
-  if (game.mode === "spell") {
+  const t = target();
+  if (game.mode === "spell") { render(); setTimeout(() => { if (game.mode === "spell" && game.rightAt === now) nextSpell(); }, 480); return; }
+  if (game.mode === "word") {
+    learnedWords.add(t); saveWords(); renderDictionary(); speak(t);
     render();
-    setTimeout(() => { if (game.mode === "spell" && game.rightAt === now) nextSpell(); }, 480);
+    setTimeout(() => { if (game.mode === "word" && game.rightAt === now) goWord((game.wordIdx + 1) % (wordModel?.labels.length || 50)); }, 1100);
     return;
   }
-  if (game.mode === "learn") { learned.add(target()); saveLearned(); }
+  if (game.mode === "learn") { learned.add(t); saveLearned(); }
   render();
-  const at = now;
   setTimeout(() => {
-    if (game.rightAt !== at) return;
+    if (game.rightAt !== now) return;
     if (game.mode === "learn") { if (game.index < LAST) go(game.index + 1); else startQuiz(); }
     else if (game.mode === "quiz") nextQuiz();
   }, 950);
 }
 
-// ---------- reading the hands (balanced accuracy: prevent false positives) ----------
+// ---------- Reading hands ----------
 const read = { hand: null, hands: [], history: [], shown: null, hold: null, trail: [], firstSeen: 0 };
 const HOLD_MS = 550, SETTLE_MS = 380;
 const TWO_HAND_REQUIRED = new Set(["A", "D", "E", "F", "G", "K", "M", "N", "P", "T", "X"]);
 
 function pickHands(result) {
   const marks = result.landmarks || [], worlds = result.worldLandmarks || [];
-  const sides = result.handednesses || result.handedness || [];
   const list = [];
   for (let i = 0; i < marks.length; i++) {
     if (!marks[i] || !worlds[i]) continue;
-    list.push({
-      screen: marks[i].map(toScreen),
-      world: worlds[i].map((q) => [q.x, q.y, q.z]),
-      isLeft: sides[i]?.[0]?.categoryName === "Left",
-    });
+    list.push({ screen: marks[i].map(toScreen), world: worlds[i].map((q) => [q.x, q.y, q.z]) });
   }
   return list;
 }
@@ -1486,16 +1709,9 @@ function pickHands(result) {
 function updateRead(result, now) {
   const list = pickHands(result);
   if (!list.length) {
-    read.hand = null;
-    read.hands = [];
-    read.trail = [];
-    read.history = [];
-    read.shown = null;
-    read.hold = null;
-    read.firstSeen = 0;
+    read.hand = null; read.hands = []; read.trail = []; read.history = []; read.shown = null; read.hold = null; read.firstSeen = 0;
     return;
   }
-
   const prevHands = read.hands || [];
   read.hands = list.map((h, idx) => {
     const p = prevHands[idx];
@@ -1504,12 +1720,23 @@ function updateRead(result, now) {
       : h.screen;
     return { ...h, drawn, seen: now };
   });
+  const hand = list[0]; hand.drawn = read.hands[0].drawn; hand.seen = now;
+  read.firstSeen ||= now; read.hand = hand;
 
-  const hand = list[0];
-  hand.drawn = read.hands[0].drawn;
-  hand.seen = now;
-  read.firstSeen ||= now;
-  read.hand = hand;
+  // Word Studio mode: rolling 30-frame INCLUDE-50 motion classifier
+  if (game.mode === "word" && !game.rightAt) {
+    pushWordFrame(result.landmarks);
+    $("motionCount").textContent = `${wordBuffer.length} / 30`;
+    $("motionBar").style.width = `${Math.round((wordBuffer.length / 30) * 100)}%`;
+    const wp = predictWordSequence();
+    if (wp) {
+      $("wordTop3").innerHTML = "Live top-3: " + wp.top3.map((r) => `<strong>${r.label}</strong> (${Math.round(r.conf * 100)}%)`).join(" · ");
+      const goal = target();
+      const matched = wp.top3.find((r) => r.label === goal && r.conf >= 0.28);
+      if (matched && wordBuffer.length >= 24) gotIt(now);
+    }
+    return;
+  }
 
   const xs = hand.screen.map((p) => p[0]), ys = hand.screen.map((p) => p[1]);
   const size = Math.max(distance(hand.screen[0], hand.screen[9]), Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 0.6);
@@ -1522,34 +1749,23 @@ function updateRead(result, now) {
 
   const goal = target();
   const handCount = result.landmarks?.length || 0;
-
   if (TWO_HAND_REQUIRED.has(goal) && handCount < 2) {
-    read.history = [];
-    read.shown = null;
-    read.hold = null;
+    read.history = []; read.shown = null; read.hold = null;
     if (game.mode !== "quiz") $("state").textContent = `Show both hands for ${goal}.`;
     return;
   }
 
-  let still = "?";
-  let liveConf = 0;
+  let still = "?", liveConf = 0;
   if (islModel && handCount > 0) {
     const pred = islPredict(result.landmarks);
     if (pred) {
       liveConf = pred.conf;
       let secondConf = 0;
-      for (let i = 0; i < pred.probs.length; i++) {
-        if (islModel.labels[i] !== pred.label && pred.probs[i] > secondConf) secondConf = pred.probs[i];
-      }
-      const margin = pred.conf - secondConf;
-      if (goal !== "10" && pred.label === goal && pred.conf >= 0.62 && margin >= 0.22) {
-        still = goal;
-      } else if (pred.conf >= 0.50) {
-        still = pred.label;
-      }
+      for (let i = 0; i < pred.probs.length; i++) if (islModel.labels[i] !== pred.label && pred.probs[i] > secondConf) secondConf = pred.probs[i];
+      if (goal !== "10" && pred.label === goal && pred.conf >= 0.62 && (pred.conf - secondConf) >= 0.22) still = goal;
+      else if (pred.conf >= 0.50) still = pred.label;
     }
   }
-
   read.history.push(still);
   if (read.history.length > 6) read.history.shift();
   const counts = {};
@@ -1560,15 +1776,9 @@ function updateRead(result, now) {
 
   if (!game.rightAt && read.shown?.letter && game.mode !== "quiz") {
     const pct = liveConf ? ` (${Math.round(liveConf * 100)}%)` : "";
-    $("state").textContent = read.shown.letter === goal
-      ? `Detected: ${read.shown.letter}${pct} — hold still!`
-      : `Detected: ${read.shown.letter}${pct} — keep trying ${goal}`;
+    $("state").textContent = read.shown.letter === goal ? `Detected: ${read.shown.letter}${pct} — hold still!` : `Detected: ${read.shown.letter}${pct} — keep trying ${goal}`;
   }
-
-  if (goal === "10") {
-    if (isShaking(now)) gotIt(now);
-    return;
-  }
+  if (goal === "10") { if (isShaking(now)) gotIt(now); return; }
 
   const recent = read.trail.slice(-4);
   const isMoving = recent.length === 4 && distance(recent[0].tips.c, recent[3].tips.c) / ((recent[3].t - recent[0].t) / 1000 || 1) > size * 1.6;
@@ -1577,124 +1787,59 @@ function updateRead(result, now) {
   else if (now - read.hold.since >= HOLD_MS) gotIt(now);
 }
 
-// ---------- drawing: crisp white X-Ray skeleton on both hands ----------
-const HAND_LINKS = [
-  [0,1],[1,2],[2,3],[3,4],
-  [0,5],[5,6],[6,7],[7,8],
-  [5,9],[9,10],[10,11],[11,12],
-  [9,13],[13,14],[14,15],[15,16],
-  [13,17],[17,18],[18,19],[19,20],
-  [0,17]
-];
+// ---------- Drawing: Crisp white X-Ray skeleton on both hands ----------
+const HAND_LINKS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const GREEN = "#22c55e";
 
 function drawSkeleton(points, isRight) {
   const palm = distance(points[0], points[9]);
-  const lineW = Math.max(2 * dpr, palm * 0.022);
-  const dotR = Math.max(3 * dpr, palm * 0.032);
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.shadowColor = isRight ? "rgba(34, 197, 94, 0.75)" : "rgba(255, 255, 255, 0.85)";
-  ctx.shadowBlur = 10 * dpr;
-  ctx.strokeStyle = isRight ? GREEN : "#ffffff";
-  ctx.lineWidth = lineW;
-  ctx.beginPath();
-  for (const [a, b] of HAND_LINKS) {
-    ctx.moveTo(points[a][0], points[a][1]);
-    ctx.lineTo(points[b][0], points[b][1]);
-  }
-  ctx.stroke();
-
-  ctx.shadowBlur = 8 * dpr;
-  ctx.fillStyle = isRight ? GREEN : "#ffffff";
-  for (const [x, y] of points) {
-    ctx.beginPath();
-    ctx.arc(x, y, dotR, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = isRight ? "#14532d" : "#0b0f19";
-  for (const [x, y] of points) {
-    ctx.beginPath();
-    ctx.arc(x, y, dotR * 0.36, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  const lineW = Math.max(2 * dpr, palm * 0.022), dotR = Math.max(3 * dpr, palm * 0.032);
+  ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.shadowColor = isRight ? "rgba(34,197,94,0.75)" : "rgba(255,255,255,0.85)";
+  ctx.shadowBlur = 10 * dpr; ctx.strokeStyle = isRight ? GREEN : "#fff"; ctx.lineWidth = lineW;
+  ctx.beginPath(); for (const [a, b] of HAND_LINKS) { ctx.moveTo(points[a][0], points[a][1]); ctx.lineTo(points[b][0], points[b][1]); } ctx.stroke();
+  ctx.shadowBlur = 8 * dpr; ctx.fillStyle = isRight ? GREEN : "#fff";
+  for (const [x, y] of points) { ctx.beginPath(); ctx.arc(x, y, dotR, 0, Math.PI * 2); ctx.fill(); }
+  ctx.shadowBlur = 0; ctx.fillStyle = isRight ? "#14532d" : "#0b0f19";
+  for (const [x, y] of points) { ctx.beginPath(); ctx.arc(x, y, dotR * 0.36, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
 }
 
 let lastVw = 0, lastVh = 0;
 function draw(now) {
-  if (video.videoWidth && (video.videoWidth !== lastVw || video.videoHeight !== lastVh)) {
-    lastVw = video.videoWidth;
-    lastVh = video.videoHeight;
-    resize();
-  }
-  ctx.fillStyle = "#0b0f19";
-  ctx.fillRect(0, 0, W, H);
-  if (video.readyState >= 2) {
-    ctx.save();
-    ctx.translate(W, 0);
-    ctx.scale(-1, 1);
-    ctx.drawImage(video, W - layout.offX - layout.dispW, layout.offY, layout.dispW, layout.dispH);
-    ctx.restore();
-  }
-
+  if (video.videoWidth && (video.videoWidth !== lastVw || video.videoHeight !== lastVh)) { lastVw = video.videoWidth; lastVh = video.videoHeight; resize(); }
+  ctx.fillStyle = "#0b0f19"; ctx.fillRect(0, 0, W, H);
+  if (video.readyState >= 2) { ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1); ctx.drawImage(video, W - layout.offX - layout.dispW, layout.offY, layout.dispW, layout.dispH); ctx.restore(); }
   const isRight = !!game.rightAt;
   const visibleHands = (read.hands || []).filter((h) => now - h.seen < 250);
   for (const h of visibleHands) drawSkeleton(h.drawn, isRight);
 
   const hand = read.hand;
-  if (hand && now - hand.seen < 250) {
-    const points = hand.drawn;
-    const shown = read.shown?.letter;
-    if (shown && (game.mode === "learn" || game.mode === "quiz" || game.mode === "spell")) {
-      const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
-      const x = (Math.min(...xs) + Math.max(...xs)) / 2;
-      const y = Math.max(Math.min(...ys) - 18 * dpr, 70 * dpr);
-      const size = Math.min(58 * dpr, H * 0.11);
-      ctx.save();
-      ctx.font = `800 ${size}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "bottom";
-      ctx.shadowColor = "rgba(0,0,0,0.65)";
-      ctx.shadowBlur = 12 * dpr;
-      ctx.fillStyle = isRight || shown === target() ? GREEN : shown === "?" ? "rgba(255,255,255,0.55)" : "#ffffff";
-      ctx.fillText(isRight ? target() : shown, x, y);
-      if (read.hold && !isRight) {
-        const k = Math.min(1, (now - read.hold.since) / HOLD_MS);
-        ctx.shadowBlur = 0;
-        ctx.lineWidth = 3.5 * dpr;
-        ctx.strokeStyle = GREEN;
-        ctx.beginPath();
-        ctx.arc(x, y - size * 0.5, size * 0.72, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.restore();
+  if (hand && now - hand.seen < 250 && read.shown?.letter && game.mode !== "word") {
+    const pts = hand.drawn, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const x = (Math.min(...xs) + Math.max(...xs)) / 2, y = Math.max(Math.min(...ys) - 18 * dpr, 70 * dpr), sz = Math.min(58 * dpr, H * 0.11);
+    ctx.save(); ctx.font = `800 ${sz}px -apple-system,Segoe UI,Arial,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    ctx.shadowColor = "rgba(0,0,0,0.65)"; ctx.shadowBlur = 12 * dpr;
+    ctx.fillStyle = isRight || read.shown.letter === target() ? GREEN : read.shown.letter === "?" ? "rgba(255,255,255,0.55)" : "#fff";
+    ctx.fillText(isRight ? target() : read.shown.letter, x, y);
+    if (read.hold && !isRight) {
+      const k = Math.min(1, (now - read.hold.since) / HOLD_MS);
+      ctx.shadowBlur = 0; ctx.lineWidth = 3.5 * dpr; ctx.strokeStyle = GREEN;
+      ctx.beginPath(); ctx.arc(x, y - sz * 0.5, sz * 0.72, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke();
     }
-  }
-
-  if (!visibleHands.length && video.readyState >= 2) {
-    ctx.save();
-    ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.font = `500 ${15 * dpr}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.fillText("Hold your hand up where the camera can see it", W / 2, H - 22 * dpr);
     ctx.restore();
   }
 }
 
 function drawPicture() {
+  if (game.mode === "word" || game.mode === "spellPick" || game.mode === "done" || (game.mode === "spell" && game.spell.at >= game.spell.word.length)) return;
   const letter = target();
-  if (!letter || game.mode === "spellPick" || game.mode === "done" || (game.mode === "spell" && game.spell.at >= game.spell.word.length)) return;
-  if (pic.dataset.sign === letter) return;
-  pic.dataset.sign = letter;
-  pic.src = illuSrc(letter);
-  pic.alt = `ISL hand sign for ${letter}`;
+  if (!letter || pic.dataset.sign === letter) return;
+  pic.dataset.sign = letter; pic.src = illuSrc(letter); pic.alt = `ISL hand sign for ${letter}`;
   pic.classList.toggle("shake", letter === "10");
 }
 
-// ---------- camera & loop ----------
+// ---------- Camera & Loop ----------
 let lastVideoTime = -1, running = false, stream = null;
 function frame(now) {
   if (!running) return;
@@ -1702,121 +1847,86 @@ function frame(now) {
     lastVideoTime = video.currentTime;
     updateRead(landmarker.detectForVideo(video, now), now);
   }
-  draw(now);
-  drawPicture();
+  draw(now); drawPicture();
   requestAnimationFrame(frame);
 }
 
 async function startCamera() {
-  statusEl.style.display = "flex";
-  statusEl.dataset.loading = "1";
-  $("retryCam").classList.remove("show");
-  $("camDot").classList.remove("live");
-  $("camLabelText").textContent = "Camera starting";
-  $("statusText").textContent = "Loading hand tracking...";
-  showProgress();
-
+  statusEl.style.display = "flex"; statusEl.dataset.loading = "1"; $("retryCam").classList.remove("show");
+  $("camDot").classList.remove("live"); $("camLabelText").textContent = "Camera starting";
+  $("statusText").textContent = "Loading hand tracking..."; showProgress();
   try {
-    await dataReady;
-    render();
-    resize();
+    await ensureDownloads();
+    render(); resize();
     if (!stream) {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16 / 9 } },
-        audio: false,
-      });
-      video.srcObject = stream;
-      await video.play();
+      stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16 / 9 } }, audio: false });
+      video.srcObject = stream; await video.play();
     }
     resize();
     if (!landmarker) await setupTracking();
   } catch (error) {
-    statusEl.dataset.loading = "0";
-    $("camLabelText").textContent = "Camera blocked";
-    $("statusText").textContent = error?.name === "NotAllowedError"
-      ? "The camera is blocked. Allow it in your browser settings, then press Try again."
-      : "Could not start the camera on this device. Connect a webcam, then press Try again.";
-    $("retryCam").classList.add("show");
-    running = true;
-    requestAnimationFrame(frame);
-    return;
+    statusEl.dataset.loading = "0"; $("camLabelText").textContent = "Camera blocked";
+    $("statusText").textContent = error?.name === "NotAllowedError" ? "The camera is blocked. Allow it in your browser settings, then press Try again." : "Could not start the camera on this device. Connect a webcam, then press Try again.";
+    $("retryCam").classList.add("show"); running = true; requestAnimationFrame(frame); return;
   }
-
-  statusEl.style.display = "none";
-  $("camDot").classList.add("live");
-  $("camLabelText").textContent = "Live · X-Ray skeleton";
-  running = true;
-  requestAnimationFrame(frame);
+  statusEl.style.display = "none"; $("camDot").classList.add("live"); $("camLabelText").textContent = "Live · X-Ray skeleton";
+  running = true; requestAnimationFrame(frame);
 }
 
-async function openStage(mode) {
-  stage.classList.add("on");
-  document.body.style.overflow = "hidden";
+function openStage(mode, idx = 0) {
+  stage.classList.add("on"); document.body.style.overflow = "hidden";
   if (mode === "quiz") startQuiz();
   else if (mode === "spell") spellPick();
-  else {
-    const first = DECK.findIndex((l) => !learned.has(l));
-    go(first < 0 ? 0 : first);
-  }
+  else if (mode === "word") goWord(idx);
+  else { const first = DECK.findIndex((l) => !learned.has(l)); go(first < 0 ? 0 : first); }
   startCamera();
 }
-
-function launch(mode) {
-  if (sessionStorage.getItem("zynsign-setup")) return openStage(mode);
-  $("setup").classList.add("on");
-  $("setupGo").focus();
-  $("setupGo").onclick = () => {
-    sessionStorage.setItem("zynsign-setup", "1");
-    $("setup").classList.remove("on");
-    openStage(mode);
-  };
+function launch(mode, idx = 0) {
+  if (sessionStorage.getItem("zynsign-setup")) return openStage(mode, idx);
+  $("setup").classList.add("on"); $("setupGo").focus();
+  $("setupGo").onclick = () => { sessionStorage.setItem("zynsign-setup", "1"); $("setup").classList.remove("on"); openStage(mode, idx); };
 }
-
+function launchWordSpell(word) {
+  stage.classList.add("on"); document.body.style.overflow = "hidden";
+  startSpell(word); startCamera();
+}
 function closeStage() {
-  running = false;
-  stream?.getTracks().forEach((t) => t.stop());
-  stream = null;
-  lastVideoTime = -1;
-  read.hand = null;
-  read.hands = [];
-  stage.classList.remove("on");
-  document.body.style.overflow = "";
+  running = false; stream?.getTracks().forEach((t) => t.stop()); stream = null;
+  lastVideoTime = -1; read.hand = null; read.hands = []; wordBuffer = [];
+  stage.classList.remove("on"); document.body.style.overflow = "";
 }
 
 $("start").onclick = () => launch("learn");
+$("startWords").onclick = () => launch("word", 0);
 $("startQuiz").onclick = () => launch("quiz");
 $("startSpell").onclick = () => launch("spell");
 $("navStart").onclick = () => launch("learn");
 $("navLearn").onclick = () => launch("learn");
+$("navWords").onclick = () => launch("word", 0);
 $("navChallenge").onclick = () => launch("quiz");
 $("navSpell").onclick = () => launch("spell");
+$("statLetters").onclick = () => launch("learn");
+$("statNumbers").onclick = () => launch("learn");
+$("statWords").onclick = () => launch("word", 0);
+$("speakCurrent").onclick = () => speak(target());
 $("setupCancel").onclick = () => $("setup").classList.remove("on");
 $("close").onclick = closeStage;
 $("retryCam").onclick = startCamera;
 $("restart").onclick = () => {
-  learned.clear();
-  saveLearned();
-  game.quiz = [];
-  game.quizAt = 0;
-  game.hinted = new Set();
-  game.skipped = new Set();
+  learned.clear(); saveLearned();
+  learnedWords.clear(); saveWords();
+  game.quiz = []; game.quizAt = 0; game.hinted = new Set(); game.skipped = new Set();
   go(0);
 };
 addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    if ($("setup").classList.contains("on")) $("setup").classList.remove("on");
-    else if (stage.classList.contains("on")) closeStage();
-  }
-  if (stage.classList.contains("on") && game.mode === "learn") {
-    if (e.key === "ArrowLeft") go(game.index - 1);
-    if (e.key === "ArrowRight") go(game.index + 1);
-  }
+  if (e.key === "Escape") { if ($("setup").classList.contains("on")) $("setup").classList.remove("on"); else if (stage.classList.contains("on")) closeStage(); }
+  if (stage.classList.contains("on") && game.mode === "learn") { if (e.key === "ArrowLeft") go(game.index - 1); if (e.key === "ArrowRight") go(game.index + 1); }
 });
 
 buildBoxesOnce();
 syncBoxes();
-
-window.__asl = { game, read, islModel, islPredict, got: () => gotIt(performance.now()), render, go, startQuiz, spellPick, startSpell, openStage };
+updateStats();
+window.__asl = { game, read, islModel, wordModel, got: () => gotIt(performance.now()), render, go, goWord, startQuiz, spellPick, startSpell, openStage };
 </script>
 </body>
 </html>
