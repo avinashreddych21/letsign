@@ -4,8 +4,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/holistic/holistic.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#EEF2F7;color:#111827}
-.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#fff;color:#111827}
+.app{display:block;min-height:100vh}
 aside{position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid #E5E7EB;padding:26px 18px}
 .logo{font-size:28px;font-weight:900}.logo span{color:#84CC16}
 nav{display:grid;gap:10px;margin-top:34px}
@@ -28,9 +28,7 @@ footer b{color:#BFF747}
 @media(max-width:900px){.app{grid-template-columns:1fr}aside{display:none}.grid{grid-template-columns:1fr}}
 .grid section:first-child{order:2}.grid section:last-child{order:1}</style></head><body>
 <div class="app">
-<aside><div class="logo">Zyn<span>Sign</span></div>
-<nav><button class="on">🏠 Home</button><button>🇮🇳 ISL Translate</button><button>🤟 Word Signs</button><button>🃏 Flashcards</button><button>🕘 History</button></nav>
-<p style="color:#64748B;margin-top:30px">Indian Sign Language<br>Camera · Words · Sentence · Voice</p></aside>
+
 <main>
 <div class="top"><div><small style="font-weight:800;color:#65A30D">🇮🇳 INDIAN SIGN LANGUAGE</small>
 <h1>Hands speak.<br>We translate.</h1><p class="sub">Sign to the camera. Build your sentence. Hear it aloud.</p></div>
@@ -40,14 +38,14 @@ footer b{color:#BFF747}
 <div style="position:relative"><video id="video" autoplay playsinline muted></video>
 <canvas id="overlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:scaleX(-1)"></canvas></div>
 <div class="row"><button class="btn" id="start">Start camera</button>
-<button class="btn btn2" id="record">🎥 Record word sign (3 sec)</button>
-<button class="btn btn2" id="xray">🩻 X-Ray scan</button></div>
+
+</div>
 <p id="status">Camera start cheyi, sign cheyi.</p>
 <h3>Detected</h3><div id="detected" style="font-size:28px;font-weight:900">—</div></section>
 <section class="card"><h2>🃏 Learn One by One</h2>
 <div id="flash" style="text-align:center;padding:20px;border-radius:22px;background:#F8FAFC">
 <div id="flashLetter" style="font-size:64px;font-weight:900">A</div>
-<img id="flashImg" src="/static/asl-app/hands/A.svg" style="height:220px">
+<img id="flashImg" src="/static/signs/A.webp" style="height:220px">
 <p>Illustration laga sign cheyi. Correct ayithe green vastundi.</p>
 <div class="row" style="justify-content:center">
 <button class="btn" onclick="prevFlash()">← Prev</button>
@@ -110,7 +108,7 @@ document.getElementById("signGrid").innerHTML=SIGNS.map(x=>
 const FLASH="ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789".split("");let fi=0;
 function showFlash(){const x=FLASH[fi];
  document.getElementById("flashLetter").textContent=x;
- document.getElementById("flashImg").src="/static/asl-app/hands/"+x+".svg";
+ document.getElementById("flashImg").src="/static/signs/"+x+".webp";
  document.getElementById("flash").style.background="#F8FAFC"}
 function nextFlash(){fi=(fi+1)%FLASH.length;showFlash()}
 function prevFlash(){fi=(fi-1+FLASH.length)%FLASH.length;showFlash()}
@@ -125,6 +123,31 @@ hands.onResults(r=>{const c=document.getElementById("overlay"),ctx=c.getContext(
  (r.multiHandLandmarks||[]).forEach(lm=>{
   CONN.forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(lm[a].x*c.width,lm[a].y*c.height);
    ctx.lineTo(lm[b].x*c.width,lm[b].y*c.height);ctx.stroke()});
-  lm.forEach(p=>{ctx.beginPath();ctx.arc(p.x*c.width,p.y*c.height,6,0,7);ctx.fill()})})});
+  lm.forEach(p=>{ctx.beginPath();ctx.arc(p.x*c.width,p.y*c.height,6,0,7);ctx.fill()})});if(window.detectLetter)detectLetter(r)});
 setInterval(async()=>{if(video.srcObject&&video.readyState>=2){try{await hands.send({image:video})}catch(e){}}},120);
+let letterModel=null;
+fetch("/static/model.json").then(r=>r.json()).then(m=>letterModel=m);
+function featHands(lms){
+ const hands=(lms||[]).slice(0,2).sort((a,b)=>a[0].x-b[0].x);
+ const out=[];
+ for(let h=0;h<2;h++){
+  if(!hands[h]){out.push(...new Array(42).fill(0));continue}
+  const lm=hands[h],wx=lm[0].x,wy=lm[0].y;
+  let scale=0.001;
+  lm.forEach(p=>scale=Math.max(scale,Math.abs(p.x-wx),Math.abs(p.y-wy)));
+  lm.forEach(p=>out.push((p.x-wx)/scale,(p.y-wy)/scale));
+ }
+ return out;
+}
+function mlp(m,x){let a=x;m.weights.forEach((W,i)=>{const b=m.biases[i],o=new Array(b.length).fill(0);
+ for(let j=0;j<b.length;j++){let s=b[j];for(let k=0;k<a.length;k++)s+=a[k]*W[k][j];
+ o[j]=i<m.weights.length-1?Math.max(0,s):s}a=o});return a}
+function detectLetter(r){
+ if(letterModel&&r.multiHandLandmarks&&r.multiHandLandmarks.length){
+  const scores=mlp(letterModel.mlp,featHands(r.multiHandLandmarks));
+  const label=letterModel.labels[scores.indexOf(Math.max(...scores))];
+  document.getElementById("detected").textContent=label;
+  if(label===FLASH[fi])markFlash(true);
+ }
+}
 </script></body></html>
