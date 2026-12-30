@@ -30,9 +30,7 @@ footer b{color:#BFF747}
 <div class="app">
 
 <main>
-<div class="top"><div><small style="font-weight:800;color:#65A30D">🇮🇳 INDIAN SIGN LANGUAGE</small>
-<h1>Hands speak.<br>We translate.</h1><p class="sub">Sign to the camera. Build your sentence. Hear it aloud.</p></div>
-<div style="font-size:40px">🤟</div></div>
+
 <div class="grid">
 <section class="card"><h2>📷 Camera</h2>
 <div style="position:relative"><video id="video" autoplay playsinline muted></video>
@@ -40,13 +38,13 @@ footer b{color:#BFF747}
 <div class="row"><button class="btn" id="start">Start camera</button>
 
 </div>
-<p id="status">Camera start cheyi, sign cheyi.</p>
+<p id="status">Start the camera and sign.</p>
 <h3>Detected</h3><div id="detected" style="font-size:28px;font-weight:900">—</div></section>
 <section class="card"><h2>🃏 Learn One by One</h2>
 <div id="flash" style="text-align:center;padding:20px;border-radius:22px;background:#F8FAFC">
 <div id="flashLetter" style="font-size:64px;font-weight:900">A</div>
 <img id="flashImg" src="/static/signs/A.webp" style="height:220px">
-<p>Illustration laga sign cheyi. Correct ayithe green vastundi.</p>
+<p>Copy the sign. Green means correct.</p>
 <div class="row" style="justify-content:center">
 <button class="btn" onclick="prevFlash()">← Prev</button>
 <button class="btn btn2" onclick="markFlash(true)">✓ Correct</button>
@@ -68,7 +66,7 @@ function speak(){speechSynthesis.speak(new SpeechSynthesisUtterance(sentence.joi
 const video=document.getElementById("video"),statusEl=document.getElementById("status");
 document.getElementById("start").onclick=async()=>{
  try{video.srcObject=await navigator.mediaDevices.getUserMedia({video:true});
- statusEl.textContent="Camera on ✓ Sign cheyi."}catch(e){statusEl.textContent="Camera permission ivvu."}};
+ statusEl.textContent="Camera on ✓ Sign now."}catch(e){statusEl.textContent="Please allow camera permission."}};
 let xray=false;
 document.getElementById("xray").onclick=()=>{xray=!xray;
  video.style.filter=xray?"grayscale(1) contrast(1.4) brightness(.55) hue-rotate(160deg) saturate(2)":""};
@@ -90,7 +88,7 @@ document.getElementById("record").onclick=async()=>{
  const t0=Date.now();
  while(Date.now()-t0<3000){try{await holistic.send({image:video})}catch(e){}
   await new Promise(r=>setTimeout(r,80))}
- if(frames.length<5){statusEl.textContent="Pose kanipiyaledu, malli try cheyi.";return}
+ if(frames.length<5){statusEl.textContent="Pose not seen, try again.";return}
  const n=frames.length,mean=[],std=[],delta=[],range=[];
  for(let j=0;j<150;j++){const col=frames.map(f=>f[j]),m=col.reduce((a,b)=>a+b,0)/n;
   mean.push(m);std.push(Math.sqrt(col.reduce((a,b)=>a+(b-m)**2,0)/n));
@@ -104,7 +102,7 @@ const SIGNS="ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789".split("");
 document.getElementById("signGrid").innerHTML=SIGNS.map(x=>
 `<div style="border:1px solid #E5E7EB;border-radius:18px;padding:12px;text-align:center">
 <img src="/static/signs/${x}.webp" style="width:100%;border-radius:14px" onerror="this.style.display='none'">
-<b style="font-size:22px">${x}</b><p style="color:#64748B;font-size:13px">Photo laga both hands petti, camera mundu 2–5 sec hold cheyi.</p></div>`).join("");
+<b style="font-size:22px">${x}</b><p style="color:#64748B;font-size:13px">Hold both hands like the photo for 2–5 seconds.</p></div>`).join("");
 const FLASH="ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789".split("");let fi=0;
 function showFlash(){const x=FLASH[fi];
  document.getElementById("flashLetter").textContent=x;
