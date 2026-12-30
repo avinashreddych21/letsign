@@ -102,13 +102,20 @@ function fingers(lm){
 let MODEL=null;
 fetch("/static/model.json").then(r=>r.json()).then(m=>{MODEL=m;
   document.getElementById("status").textContent="Real ISL model loaded · "+m.labels.length+" signs · "+m.samples.toLocaleString()+" images";});
-function classifyImage(){
+function classifyImage(hands){
   if(!MODEL||!MODEL.size)return null;
   const v=document.getElementById("video");
   const c=document.createElement("canvas");c.width=32;c.height=32;
   const x=c.getContext("2d");
-  const side=Math.min(v.videoWidth,v.videoHeight);
-  x.drawImage(v,(v.videoWidth-side)/2,(v.videoHeight-side)/2,side,side,0,0,32,32);
+  // crop tightly around both hands, like the real ISL dataset photos
+  let minX=1,minY=1,maxX=0,maxY=0;
+  (hands||[]).flat().forEach(p=>{minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);
+    maxX=Math.max(maxX,p.x);maxY=Math.max(maxY,p.y)});
+  const pad=0.12;
+  minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
+  maxX=Math.min(1,maxX+pad);maxY=Math.min(1,maxY+pad);
+  x.drawImage(v,minX*v.videoWidth,minY*v.videoHeight,
+    (maxX-minX)*v.videoWidth,(maxY-minY)*v.videoHeight,0,0,32,32);
   const d=x.getImageData(0,0,32,32).data,feat=[];
   for(let i=0;i<d.length;i+=4)feat.push((0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])/255);
   let best=null,bd=1e18;
@@ -132,10 +139,10 @@ function classifyLandmarks(lm){
   }
   return bd<=1?[best,1-bd*0.15]:null;
 }
-function classify(lm){
-  const lmResult=classifyLandmarks(lm);
-  if(lmResult)return lmResult;
-  const m=classifyImage();if(m&&m[1]>0.72)return m;
+function classify(lm,hands){
+  // Proper ISL signs only: match against real ISL dataset model.
+  const m=classifyImage(hands);
+  if(m)return m;
   return ["— hold sign steady",0.4];
   const f=fingers(lm),n=f.filter(Boolean).length;
   if(f[1]&&f[4]&&!f[2]&&!f[3])return["I love you",.9];
@@ -167,7 +174,7 @@ $("start").onclick=async()=>{
       ctx.fillStyle="#FDE68A";ctx.font="bold 18px Space Grotesk";
       ctx.fillText("Keep both hands inside the box",150,30);
       r.multiHandLandmarks.forEach(h=>draw(h,true));
-      const [raw,c]=classify(lm);const w=smooth(raw);addWord(w,c);
+      const [raw,c]=classify(lm,r.multiHandLandmarks);const w=smooth(raw);addWord(w,c);
       $("status").textContent="Capturing… hold steady "+Math.min(100,Math.round(stable/12*100))+"%";
     }else{$("status").textContent="No hand seen — show your hands to the camera."}
   });
