@@ -1438,6 +1438,7 @@ function renderDictionary() {
     </div>
     <div class="dict-btns">
       <button type="button" class="mini-btn blue" data-act="practice">${e.trained ? "Practice Live" : "Play Signs"}</button>
+      <a class="mini-btn" style="text-decoration:none;" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.word + " Indian Sign Language ISLRTC")}" target="_blank" rel="noopener">▶ Video</a>
       <button type="button" class="mini-btn" data-act="add">+ Sentence</button>
       <button type="button" class="mini-btn" data-act="speak" aria-label="Speak ${e.word}">🔊</button>
     </div>`;
@@ -1636,12 +1637,13 @@ function render() {
   if (game.mode === "word") {
     const total = wordModel?.labels.length || 50;
     const guide = WORD_GUIDES[letter] || `Perform the moving ISL sign for "${letter}" clearly in front of your camera.`;
+    const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(letter + " Indian Sign Language ISLRTC")}`;
     $("where").textContent = `Word ${game.wordIdx + 1} of ${total}`;
     $("letterText").textContent = letter;
     $("kindTag").textContent = "ISL Word";
     $("picWrap").classList.add("none");
     $("wordPanel").classList.add("on");
-    $("tip").innerHTML = `<strong>How to sign "${letter}":</strong> ${guide}<br><a href="http://www.islrtc.nic.in" target="_blank" rel="noopener" style="color:var(--blue);font-size:13px;font-weight:600;text-decoration:underline;display:inline-block;margin-top:6px;">Watch official video reference on ISLRTC →</a>`;
+    $("tip").innerHTML = `<strong>How to sign "${letter}":</strong> ${guide}<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;"><a href="${ytUrl}" target="_blank" rel="noopener" style="color:var(--blue);font-size:13px;font-weight:700;text-decoration:underline;">▶ Watch ISL video demo</a><a href="http://www.islrtc.nic.in" target="_blank" rel="noopener" style="color:var(--blue);font-size:13px;font-weight:600;text-decoration:underline;">Official ISLRTC Dictionary →</a></div>`;
     $("state").textContent = game.rightAt ? "Word matched!" : learnedWords.has(letter) ? "Matched previously. Practice again or press Next." : "Tracking 30-frame motion window...";
     buttons.append(
       button("Prev", () => goWord((game.wordIdx - 1 + total) % total)),
