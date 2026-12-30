@@ -76,6 +76,13 @@ small{letter-spacing:2px;font-weight:700}.muted{color:#94A3B8}
 <section class="card cam" style="margin-top:18px" id="history">
 <small style="color:#7DD3FC">HISTORY</small>
 <div id="historyList"><p class="muted">No translations yet. Your sentences will appear here.</p></div></section>
+<div id="signModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:50;padding:20px;overflow:auto">
+<div class="card" style="max-width:520px;margin:40px auto;text-align:center">
+<h2 id="modalTitle"></h2>
+<img id="modalImg" style="width:100%;border-radius:18px">
+<p id="modalHow" class="muted" style="text-align:left"></p>
+<button class="btn" onclick="document.getElementById('signModal').style.display='none'">Close</button>
+</div></div>
 <nav class="nav" id="appNav">
 <button class="btn" data-go="top">🏠 Home</button>
 <button class="btn" data-go="translate">📷 Translate</button>
@@ -228,6 +235,18 @@ $("back").onclick=()=>{words.pop();$("sentence").textContent=words.join("")||"�
 const PRESETS=["HELLO","THANK YOU","PLEASE HELP ME","I NEED WATER","GOOD MORNING","HOW ARE YOU","MY NAME IS AVINASH","SEE YOU TOMORROW"];
 $("presetSentences").innerHTML=PRESETS.map(t=>
  `<button class="tile" style="color:#fff;font-family:inherit;cursor:pointer" onclick="loadSentence('${t}')"><b>${t}</b></button>`).join("");
+window.openSign=l=>{
+  $("modalTitle").textContent="Sign for "+l;
+  $("modalImg").src="/static/signs/"+l+".webp";
+  $("modalHow").innerHTML=
+   "<b>How to do it:</b><br>"+
+   "1. Copy the hand position in the photo exactly.<br>"+
+   "2. Use the same hand(s) shown in the photo — left, right, or both.<br>"+
+   "3. Keep fingers in the same shape and direction.<br>"+
+   "4. Hold it inside the yellow box for 2-5 seconds.<br>"+
+   "5. When the result appears, tap Accept if it is correct.";
+  $("signModal").style.display="block";
+};
 window.loadSentence=t=>{words=[...t];$("sentence").textContent=t;saveHistory(t);
   document.getElementById("translate").scrollIntoView({behavior:"smooth"})};
 function saveHistory(t){
