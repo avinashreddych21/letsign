@@ -118,10 +118,11 @@ h1{background:linear-gradient(90deg,#0A66C2,#6366F1,#EC4899);-webkit-background-
 <p class="sub">Show your sign to the camera — get text and voice. Meeting captions and AI summary included.</p>
 <div class="grid" id="translate">
 <section class="card cam"><small style="color:#7DD3FC">CAMERA · AI TRACKING</small>
-<video id="video" playsinline autoplay muted style="display:none"></video>
+
 <button class="btn" id="startTop" style="font-size:20px;padding:16px 32px;margin-bottom:14px">📷 Start camera</button>
 <div style="position:relative">
-<canvas id="canvas" width="640" height="480" style="width:100%"></canvas>
+<video id="video" playsinline autoplay muted style="width:100%;display:block;border-radius:26px;transform:scaleX(-1);aspect-ratio:4/3;object-fit:cover;background:#111"></video>
+<canvas id="canvas" width="640" height="480" style="position:absolute;inset:0;width:100%;height:100%;background:transparent;pointer-events:none"></canvas>
 <canvas id="drawCanvas" width="640" height="480" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair"></canvas>
 </div>
 <button class="btn btn2" id="drawToggle">✏️ Draw on camera</button>
@@ -331,7 +332,7 @@ $("start").onclick=async()=>{
     $("video").srcObject=stream;await $("video").play();
     $("status").textContent="Camera live · start signing.";
     const loop=async()=>{
-      ctx.save();ctx.scale(-1,1);ctx.drawImage($("video"),-640,0,640,480);ctx.restore();
+      ctx.clearRect(0,0,640,480);
       try{await hands.send({image:$("video")})}catch(e){}
       requestAnimationFrame(loop);
     };loop();
