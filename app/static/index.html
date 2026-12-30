@@ -4,25 +4,60 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ZynSign — Indian Sign Language</title>
-  <meta name="description" content="Free Indian Sign Language (ISL) flashcards, quiz, and word spelling practice using your laptop webcam.">
+  <meta name="description" content="Practice Indian Sign Language (ISL) letters A–Z and numbers 1–10 in real time using your laptop camera. Free, private, and web-based.">
   <style>
     :root {
-      --bg: #ffffff;
+      --bg: #f6f9ff;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
       --ink: #0f172a;
+      --ink-soft: #334155;
       --mute: #64748b;
-      --subtle: #f7f8fa;
       --line: #e2e8f0;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-line: #bfdbfe;
       --green: #16a34a;
-      --green-bg: #dcfce7;
+      --green-bg: #ecfdf5;
+      --green-line: #86efac;
       --green-ink: #14532d;
-      --radius: 14px;
-      --radius-sm: 10px;
+      --amber-bg: #fefce8;
+      --amber-line: #fde68a;
+      --amber-ink: #854d0e;
+      --radius: 16px;
+      --radius-sm: 11px;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+      --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.04);
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
 
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --mute: #94a3b8;
+      --line: #273449;
+      --blue: #3b82f6;
+      --blue-hover: #2563eb;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --blue-line: rgba(59, 130, 246, 0.35);
+      --green-bg: rgba(22, 163, 74, 0.16);
+      --green-line: rgba(34, 197, 94, 0.45);
+      --green-ink: #86efac;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-line: rgba(245, 158, 11, 0.3);
+      --amber-ink: #fde68a;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     html, body {
-      background: var(--bg);
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-card) 42%, var(--bg) 100%);
       color: var(--ink);
       font-family: var(--font);
       -webkit-font-smoothing: antialiased;
@@ -32,95 +67,399 @@
     a { color: inherit; }
     button, input { font-family: inherit; }
 
-    /* ---------- Clean Main / Landing Page ---------- */
-    .home {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: clamp(32px, 5vw, 58px) clamp(20px, 4vw, 48px) 48px;
+    /* ---------- Top Navigation Bar ---------- */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
     }
-    .home-top { max-width: 720px; }
-    .home h1 {
-      font-size: clamp(34px, 5vw, 56px);
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px clamp(16px, 3.5vw, 40px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .nav-brand svg { width: 32px; height: 32px; display: block; }
+    .nav-brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .nav-brand-text strong { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .nav-brand-text span { font-size: 11px; color: var(--mute); font-weight: 500; }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+    @media (min-width: 960px) { .nav-links { display: flex; } }
+    .nav-links a, .nav-links button {
+      background: none;
+      border: 0;
+      font: inherit;
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 120ms ease;
+    }
+    .nav-links a:hover, .nav-links button:hover { color: var(--blue); }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .nav-cta {
+      padding: 9px 16px;
+      border-radius: 9px;
+      border: 0;
+      background: var(--blue);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+    .nav-cta:hover { background: var(--blue-hover); }
+    .nav-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--bg-card);
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    @media (min-width: 640px) { .nav-pill { display: inline-flex; } }
+    .theme-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--bg-card);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .theme-btn:hover { background: var(--bg-subtle); }
+
+    /* ---------- Main Hero ---------- */
+    .home {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: clamp(28px, 4.5vw, 56px) clamp(16px, 3.5vw, 40px) 48px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: clamp(24px, 4vw, 48px);
+      align-items: center;
+    }
+    @media (max-width: 940px) {
+      .hero { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-line);
+      color: var(--amber-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .hero h1 {
+      margin-top: 18px;
+      font-size: clamp(34px, 4.8vw, 54px);
       font-weight: 800;
-      line-height: 1.04;
+      line-height: 1.08;
       letter-spacing: -0.035em;
     }
-    .home .lede {
+    .hero h1 .accent { color: var(--blue); }
+    .hero .lede {
       margin-top: 16px;
-      font-size: clamp(16px, 1.8vw, 19px);
-      line-height: 1.5;
-      color: #334155;
+      font-size: clamp(15px, 1.6vw, 18px);
+      line-height: 1.55;
+      color: var(--ink-soft);
+      max-width: 520px;
     }
-    .home-go {
-      margin-top: 26px;
+    .privacy-box {
+      margin-top: 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--ink-soft);
+      box-shadow: var(--shadow-sm);
+    }
+    .privacy-box strong { color: var(--ink); }
+
+    .hero-actions {
+      margin-top: 20px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
     }
-    .home-go button {
-      padding: 13px 22px;
-      border: 1.5px solid var(--ink);
-      background: var(--ink);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1;
-      border-radius: 8px;
+    .btn-primary, .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+      line-height: 1;
+      transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
     }
-    .home-go button:hover { background: #1e293b; border-color: #1e293b; }
-    .home-go button.alt { background: #fff; color: var(--ink); }
-    .home-go button.alt:hover { background: var(--subtle); }
-    .home-small {
+    .btn-primary {
+      border: 1.5px solid var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); transform: translateY(-1px); }
+    .btn-outline {
+      border: 1.5px solid var(--line);
+      background: var(--bg-card);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); transform: translateY(-1px); }
+    .btn-primary svg, .btn-outline svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .hero-meta {
       margin-top: 14px;
-      font-size: 13px;
+      font-size: 12px;
       color: var(--mute);
-      line-height: 1.5;
     }
 
-    /* 3-column info grid matching clean reference layout */
-    .info-grid {
-      margin-top: 44px;
-      display: grid;
-      gap: 24px 44px;
-      grid-template-columns: minmax(0, 1fr);
+    /* Right Live Preview Mockup Card */
+    .preview-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
     }
-    @media (min-width: 860px) {
-      .info-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    .info-col {
-      padding-top: 20px;
-      border-top: 1px solid var(--line);
-      font-size: 15px;
-      line-height: 1.58;
-      color: #1e293b;
-    }
-    .info-col h2 {
-      font-size: 12px;
+    .preview-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
       color: var(--ink);
       margin-bottom: 14px;
     }
-    .info-col h2.gap { margin-top: 22px; }
-    .info-col ol, .info-col ul { margin-left: 18px; }
-    .info-col li + li { margin-top: 8px; }
-    .info-col p + p { margin-top: 12px; }
-    .info-col a {
-      text-decoration: underline;
-      text-underline-offset: 3px;
+    .preview-title span.tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .preview-body {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .preview-cam {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-radius: 13px;
+      padding: 16px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 215px;
+      overflow: hidden;
+    }
+    .preview-cam svg { width: 100%; max-width: 170px; height: auto; opacity: 0.96; }
+    .preview-cam-label {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .preview-cam-label i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+    .preview-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .preview-sign {
+      flex: 1;
+      border: 2px solid var(--blue-line);
+      border-radius: 13px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+    }
+    .preview-sign img {
+      width: 100%;
+      max-width: 135px;
+      height: 98px;
+      object-fit: contain;
+    }
+    .preview-sign strong {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1;
+      margin-top: 4px;
+    }
+    .preview-sign span {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+    .preview-match {
+      border-radius: 11px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-line);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .preview-match-text strong {
+      display: block;
+      font-size: 13px;
+      color: var(--green-ink);
+    }
+    .preview-match-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--mute);
+    }
+    .ring {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 3px solid var(--green-line);
+      border-top-color: var(--green);
+      flex-shrink: 0;
     }
 
-    .home-footer {
-      margin-top: 40px;
-      padding-top: 16px;
-      border-top: 1px solid var(--line);
-      font-size: 12px;
-      color: var(--mute);
-      line-height: 1.6;
+    /* ---------- 3-Column Info Cards ---------- */
+    .info-grid {
+      margin-top: 38px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
     }
+    @media (max-width: 880px) {
+      .info-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 22px 24px;
+      box-shadow: var(--shadow-sm);
+      font-size: 14px;
+      line-height: 1.58;
+      color: var(--ink-soft);
+    }
+    .info-card h2 {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    .step-list { list-style: none; display: flex; flex-direction: column; gap: 13px; }
+    .step-list li { display: flex; align-items: flex-start; gap: 10px; }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-list strong { display: block; color: var(--ink); font-size: 13.5px; line-height: 1.25; }
+    .step-list span { font-size: 12.5px; color: var(--mute); }
+
+    .info-card p + p { margin-top: 12px; }
+    .res-group + .res-group { margin-top: 16px; }
+    .res-group h3 { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .res-group a {
+      display: block;
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13.5px;
+      padding: 3px 0;
+    }
+    .res-group a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .res-group p { font-size: 12.5px; color: var(--mute); margin-top: 2px; }
+
+    .home-footer {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--mute);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      line-height: 1.5;
+    }
+    .home-footer strong { color: var(--ink-soft); }
     .home-footer a { text-decoration: underline; text-underline-offset: 2px; }
 
     /* ---------- "Before you start" Modal ---------- */
@@ -136,45 +475,31 @@
     }
     #setup.on { display: grid; }
     .setup-box {
-      background: #fff;
+      background: var(--bg-card);
       color: var(--ink);
       max-width: 460px;
       width: 100%;
       padding: 28px 26px 24px;
       border-radius: var(--radius);
       border: 1px solid var(--line);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      box-shadow: var(--shadow);
     }
-    .setup-box h2 {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-    }
-    .setup-box ol {
-      margin: 16px 0 0 20px;
-      font-size: 15px;
-      line-height: 1.5;
-      color: #334155;
-    }
-    .setup-box li + li { margin-top: 9px; }
-    .setup-actions {
-      margin-top: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .setup-box h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.025em; }
+    .setup-box ol { margin: 16px 0 0 20px; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); }
+    .setup-box li + li { margin-top: 8px; }
+    .setup-actions { margin-top: 22px; display: flex; flex-direction: column; gap: 8px; }
     .setup-actions button.go {
       width: 100%;
-      padding: 14px;
+      padding: 13px;
       border: 0;
-      border-radius: 9px;
-      background: var(--ink);
+      border-radius: 10px;
+      background: var(--blue);
       color: #fff;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
-    .setup-actions button.go:hover { background: #1e293b; }
+    .setup-actions button.go:hover { background: var(--blue-hover); }
     .setup-actions button.cancel {
       background: none;
       border: 0;
@@ -183,26 +508,23 @@
       padding: 6px;
       cursor: pointer;
       text-decoration: underline;
-      text-underline-offset: 2px;
     }
 
-    /* ---------- Practice Stage (Cards / Quiz / Spell) ---------- */
+    /* ---------- Practice Studio Stage ---------- */
     #stage {
       position: fixed;
       inset: 0;
       z-index: 50;
       display: none;
-      background: #fff;
+      background: var(--bg);
       overflow-y: auto;
     }
     #stage.on { display: block; }
-
     .stage-inner {
       max-width: 1360px;
       margin: 0 auto;
       padding: 14px clamp(16px, 3vw, 28px) 36px;
     }
-
     .stage-grid {
       display: grid;
       grid-template-columns: minmax(310px, 410px) minmax(0, 1fr);
@@ -210,15 +532,15 @@
       align-items: stretch;
     }
 
-    /* Left Flashcard */
     #card {
-      background: #fff;
+      background: var(--bg-card);
       border: 1.5px solid var(--line);
       border-radius: var(--radius);
-      padding: 18px 20px 18px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
       min-height: 520px;
+      box-shadow: var(--shadow-sm);
       transition: background 180ms ease, border-color 180ms ease;
     }
     #card.right {
@@ -235,12 +557,7 @@
       color: var(--mute);
     }
     #card.right .card-top { color: var(--green-ink); }
-    .card-acts {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      flex-shrink: 0;
-    }
+    .card-acts { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; }
     .card-acts button {
       background: none;
       border: 0;
@@ -253,14 +570,14 @@
       padding: 4px 0;
     }
     .card-acts #restart {
-      border: 1.5px solid var(--ink);
-      border-radius: 7px;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
       padding: 5px 10px;
       text-decoration: none;
       line-height: 1.1;
-      background: #fff;
+      background: var(--bg-card);
     }
-    .card-acts #restart:hover { background: var(--subtle); }
+    .card-acts #restart:hover { border-color: var(--blue); color: var(--blue); }
 
     #letter {
       margin-top: 10px;
@@ -271,37 +588,31 @@
       gap: 12px;
     }
     #letterText {
-      font-size: clamp(50px, 7vw, 72px);
+      font-size: clamp(46px, 6.8vw, 68px);
       font-weight: 800;
-      line-height: 1.1;
+      line-height: 1.12;
       letter-spacing: -0.04em;
       color: var(--ink);
     }
     #letter.word #letterText {
-      font-size: clamp(32px, 5vw, 48px);
+      font-size: clamp(30px, 4.8vw, 44px);
       letter-spacing: 0.02em;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
     }
-    .sl {
-      min-width: 0.78em;
-      padding-bottom: 3px;
-      text-align: center;
-      border-bottom: 4px solid #cbd5e1;
-      color: #94a3b8;
-    }
+    .sl { min-width: 0.78em; padding-bottom: 3px; text-align: center; border-bottom: 4px solid var(--line); color: var(--mute); }
     .sl.done { color: var(--green); border-color: var(--green); }
-    .sl.now { color: var(--ink); border-color: var(--ink); }
+    .sl.now { color: var(--blue); border-color: var(--blue); }
     #card.right .sl { color: var(--green-ink); border-color: var(--green-ink); }
 
     .check-wrap { display: inline-flex; align-items: center; gap: 8px; }
     #kindTag {
       font-size: 11px;
       font-weight: 700;
-      color: var(--mute);
-      background: var(--subtle);
-      border: 1px solid var(--line);
+      color: var(--blue);
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-line);
       padding: 4px 10px;
       border-radius: 999px;
       text-transform: uppercase;
@@ -309,7 +620,7 @@
     }
     #card.right #kindTag {
       background: rgba(255, 255, 255, 0.75);
-      border-color: rgba(22, 163, 74, 0.35);
+      border-color: var(--green-line);
       color: var(--green-ink);
     }
     #check {
@@ -334,93 +645,59 @@
       min-height: 210px;
       display: grid;
       place-items: center;
-      background: #fff;
-      border: 1px solid var(--line);
+      background: #ffffff;
+      border: 1.5px solid var(--blue-line);
       border-radius: var(--radius-sm);
       padding: 12px;
       overflow: hidden;
     }
+    #card.right #picWrap { border-color: var(--green-line); }
     #picWrap.hidden { visibility: hidden; }
     #picWrap.none { display: none; }
-    #pic {
-      width: 100%;
-      height: 100%;
-      max-height: 240px;
-      object-fit: contain;
-      display: block;
-    }
+    #pic { width: 100%; height: 100%; max-height: 240px; object-fit: contain; display: block; }
     #pic.shake { animation: shake 900ms ease-in-out infinite; }
-    @keyframes shake {
-      0%, 100% { transform: rotate(0); }
-      25% { transform: rotate(-7deg); }
-      75% { transform: rotate(7deg); }
-    }
+    @keyframes shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
     @media (prefers-reduced-motion: reduce) { #pic.shake { animation: none; } }
 
-    #tip {
-      font-size: 14px;
-      line-height: 1.5;
-      color: #334155;
-      min-height: 2.8em;
-    }
+    #tip { font-size: 14px; line-height: 1.5; color: var(--ink-soft); min-height: 2.8em; }
     #tip.hidden { visibility: hidden; }
     #card.right #tip { color: var(--green-ink); }
-
-    #state {
-      margin-top: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--mute);
-      min-height: 1.4em;
-    }
+    #state { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--mute); min-height: 1.4em; }
     #card.right #state { color: var(--green-ink); }
 
-    .card-buttons {
-      margin-top: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .card-buttons { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
     .card-buttons button {
       padding: 11px 16px;
-      border-radius: 9px;
-      border: 1.5px solid var(--ink);
-      background: #fff;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--bg-card);
       color: var(--ink);
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 120ms ease, color 120ms ease, opacity 120ms ease;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
     }
-    .card-buttons button:hover:not(:disabled) { background: var(--subtle); }
-    .card-buttons button.main { background: var(--ink); color: #fff; }
-    .card-buttons button.main:hover:not(:disabled) { background: #1e293b; }
+    .card-buttons button:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
+    .card-buttons button.main { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .card-buttons button.main:hover:not(:disabled) { background: var(--blue-hover); border-color: var(--blue-hover); color: #fff; }
     .card-buttons button:disabled { opacity: 0.35; cursor: not-allowed; }
-    .card-buttons.two {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
+    .card-buttons.two { display: grid; grid-template-columns: 1fr 1fr; }
 
-    .spell-own {
-      display: flex;
-      gap: 8px;
-      width: 100%;
-      margin-top: 4px;
-    }
+    .spell-own { display: flex; gap: 8px; width: 100%; margin-top: 4px; }
     .spell-own input {
       flex: 1;
       min-width: 0;
       padding: 11px 12px;
-      border: 1.5px solid var(--ink);
-      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
       font-size: 15px;
       font-weight: 600;
       text-transform: uppercase;
       color: var(--ink);
-      background: #fff;
+      background: var(--bg-card);
     }
+    .spell-own input:focus { outline: none; border-color: var(--blue); }
 
-    /* Right Big Laptop Camera */
     #camBox {
       position: relative;
       min-width: 0;
@@ -429,14 +706,9 @@
       border: 1.5px solid var(--line);
       border-radius: var(--radius);
       overflow: hidden;
+      box-shadow: var(--shadow-sm);
     }
-    #camBox canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    #camBox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     #cam { display: none; }
     .cam-label {
       position: absolute;
@@ -472,30 +744,23 @@
       background: rgba(11, 15, 25, 0.88);
     }
     #statusText { font-size: 15px; max-width: 360px; line-height: 1.45; }
-    #status .load {
-      display: block;
-      width: min(220px, 70%);
-      height: 5px;
-      background: rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      overflow: hidden;
-    }
+    #status .load { display: block; width: min(220px, 70%); height: 5px; background: rgba(255, 255, 255, 0.18); border-radius: 999px; overflow: hidden; }
     #status[data-loading="0"] .load { display: none; }
     #loadBar { display: block; height: 100%; width: 0; background: #fff; transition: width 180ms linear; }
     #retryCam {
       display: none;
       padding: 10px 18px;
-      border-radius: 8px;
-      border: 1px solid #fff;
-      background: #fff;
-      color: #0f172a;
+      border-radius: 9px;
+      border: 0;
+      background: var(--blue);
+      color: #fff;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
     #retryCam.show { display: inline-block; }
 
-    /* Mode quick-switch strip above boxes */
+    /* Sign boxes grid */
     .boxes-section { margin-top: 20px; }
     .boxes-head {
       display: flex;
@@ -505,38 +770,15 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .boxes-head h2 {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--mute);
-    }
-    .boxes-legend {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-size: 12px;
-      color: var(--mute);
-    }
+    .boxes-head h2 { font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
+    .boxes-legend { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--mute); }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-    .legend-swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      border: 1.5px solid var(--line);
-      background: #fff;
-    }
-    .legend-swatch.active { border-color: var(--ink); }
+    .legend-swatch { width: 11px; height: 11px; border-radius: 3px; border: 1.5px solid var(--line); background: #fff; }
+    .legend-swatch.active { border-color: var(--blue); }
     .legend-swatch.done { border-color: var(--green); background: var(--green-bg); }
 
-    .boxes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-      gap: 10px;
-    }
+    .boxes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
     .boxes-grid + .boxes-head { margin-top: 16px; }
-
     .sign-box {
       position: relative;
       display: flex;
@@ -545,18 +787,18 @@
       justify-content: space-between;
       gap: 4px;
       padding: 8px 6px 7px;
-      background: #fff;
+      background: #ffffff;
       border: 1.5px solid var(--line);
-      border-radius: 11px;
+      border-radius: 12px;
       cursor: pointer;
       transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
     }
-    .sign-box:hover { border-color: #94a3b8; transform: translateY(-1px); }
+    .sign-box:hover { border-color: var(--blue); transform: translateY(-1px); }
     .sign-box img { width: 58px; height: 58px; object-fit: contain; display: block; pointer-events: none; }
-    .sign-box .box-label { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1; pointer-events: none; }
-    .sign-box.now { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.12); }
-    .sign-box.done { background: var(--green-bg); border-color: var(--green); }
-    .sign-box.done .box-label { color: var(--green-ink); }
+    .sign-box .box-label { font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1; pointer-events: none; }
+    .sign-box.now { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22); }
+    .sign-box.done { background: #ecfdf5; border-color: var(--green); }
+    .sign-box.done .box-label { color: #14532d; }
     .sign-box.done.now { box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.3); }
     .sign-box.done::after {
       content: "✓";
@@ -576,6 +818,7 @@
       #pic { max-height: 190px; }
     }
     @media (max-width: 520px) {
+      .preview-body { grid-template-columns: minmax(0, 1fr); }
       .boxes-grid { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 7px; }
       .sign-box img { width: 46px; height: 46px; }
       #camBox { min-height: 300px; }
@@ -583,57 +826,162 @@
   </style>
 </head>
 <body>
-  <!-- Main Landing Page (clean white, Indian Sign Language) -->
-  <main class="home">
-    <header class="home-top">
-      <h1>ZynSign — Indian Sign Language</h1>
-      <p class="lede">Free flashcards that read your hands through your laptop camera. Indian Sign Language A to Z and 1 to 10.</p>
-      <div class="home-go">
-        <button id="start" type="button">Start the cards</button>
-        <button id="startQuiz" class="alt" type="button">Skip to the quiz</button>
-        <button id="startSpell" class="alt" type="button">Spell a word</button>
+  <!-- Sticky Navigation Bar -->
+  <nav class="navbar" aria-label="Primary">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#top">
+        <!-- Custom ZynSign hand mark with subtle Indian tricolor accent -->
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="9" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+          <path d="M12.5 18.5V11a1.6 1.6 0 0 1 3.2 0v6m0-6.5V9.5a1.6 1.6 0 0 1 3.2 0v7m0-5v-1a1.6 1.6 0 0 1 3.2 0v7.5m0-3a1.6 1.6 0 0 1 3.2 0v4.5c0 4.5-3.1 7.8-7.4 7.8-3.6 0-6.6-2.3-7.6-5.7l-1.5-4.3a1.6 1.6 0 0 1 2.9-1.3l1 2" stroke="#1e3a8a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="13" y="21.5" width="9.5" height="1.5" rx="0.7" fill="#f97316"/>
+          <rect x="13" y="23" width="9.5" height="1.5" fill="#ffffff"/>
+          <rect x="13" y="24.5" width="9.5" height="1.5" rx="0.7" fill="#16a34a"/>
+        </svg>
+        <div class="nav-brand-text">
+          <strong>ZynSign</strong>
+          <span>Indian Sign Language</span>
+        </div>
+      </a>
+
+      <div class="nav-links">
+        <button type="button" id="navLearn">Learn Signs</button>
+        <button type="button" id="navChallenge">Challenge Mode</button>
+        <button type="button" id="navSpell">Fingerspell</button>
+        <a href="#resources">Deaf Educators</a>
+        <a href="#about">About</a>
       </div>
-      <p class="home-small">Your camera stays on your device. Nothing is recorded or uploaded.</p>
-    </header>
 
-    <div class="info-grid">
-      <section class="info-col" aria-label="How it works">
-        <h2>How it works</h2>
-        <ol>
-          <li>Hit Start and let it use your laptop camera. Don't worry, nothing gets sent anywhere.</li>
-          <li>Copy the hand sign on the card and hold it briefly.</li>
-          <li>When it reads your sign, the card and box turn green and you move to the next one.</li>
-          <li>If one's giving you trouble, click Next or pick any letter or number box below.</li>
-          <li>Many ISL letters use two hands — keep both hands visible inside the camera frame.</li>
-          <li>Once you finish the cards, try the <strong>Quiz</strong> with no pictures, or <strong>Spell a word</strong>.</li>
-          <li>Start over whenever you want.</li>
-        </ol>
-      </section>
-
-      <section class="info-col" aria-label="A note first">
-        <h2>A note first</h2>
-        <p>ZynSign is built as a free, simple way to practice the basics of Indian Sign Language (ISL) right from your laptop webcam — no accounts, no downloads, and no video leaves your device.</p>
-        <p>I believe language learning should be accessible to everyone. This is free and always will be.</p>
-        <p>It's a practice tool, not a teacher. The detector is trained on real ISL dataset images (A–Z and 1–9), so lighting and camera angles can affect results — and the alphabet is only a small part of Indian Sign Language.</p>
-      </section>
-
-      <section class="info-col" aria-label="Learn from Deaf teachers and give back">
-        <h2>Learn from Deaf teachers</h2>
-        <ul>
-          <li><a href="http://www.islrtc.nic.in" target="_blank" rel="noopener">ISLRTC</a> — Indian Sign Language Research and Training Centre, official ISL dictionary and courses</li>
-          <li>Classes and workshops led by the Deaf community near you</li>
-        </ul>
-        <h2 class="gap">Give back</h2>
-        <ul>
-          <li><a href="https://nadindia.org" target="_blank" rel="noopener">National Association of the Deaf (India)</a></li>
-          <li><a href="https://aifdeaf.org" target="_blank" rel="noopener">All India Federation of the Deaf (AIFD)</a></li>
-        </ul>
-      </section>
+      <div class="nav-right">
+        <button type="button" class="nav-cta" id="navStart">Open Studio</button>
+        <span class="nav-pill" aria-label="Language">English</span>
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+      </div>
     </div>
+  </nav>
 
-    <p class="home-footer">
-      Hand tracking by Google MediaPipe · Flashcard engine adapted from <a href="https://github.com/eliutley1-hash/asl-flashcards" target="_blank" rel="noopener">asl-flashcards</a> (<a href="/static/ASL-LICENSE.txt" target="_blank" rel="noopener">MIT License</a>).
-    </p>
+  <!-- Main Landing Page -->
+  <main class="home" id="top">
+    <section class="hero">
+      <div>
+        <span class="badge">✨ Free, Private &amp; Web-Based · Indian Sign Language A–Z &amp; 1–10</span>
+        <h1>ZynSign — <span class="accent">Indian Sign Language</span></h1>
+        <p class="lede">Practice real-time hand signing directly from your laptop camera. Everything runs locally on your device — private, fast, and free.</p>
+
+        <div class="privacy-box">
+          <span aria-hidden="true">🔒</span>
+          <span><strong>Private &amp; Secure:</strong> Video stays local on your laptop. No data is saved or uploaded.</span>
+        </div>
+
+        <div class="hero-actions">
+          <button id="start" class="btn-primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            Start Signing
+          </button>
+          <button id="startQuiz" class="btn-outline" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
+            Test Yourself
+          </button>
+          <button id="startSpell" class="btn-outline" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8"/></svg>
+            Spell Words
+          </button>
+        </div>
+        <p class="hero-meta">Powered by Google MediaPipe &amp; custom 2-hand ISL model · No account or installation required</p>
+      </div>
+
+      <!-- Right Preview Showcase -->
+      <div class="preview-card" aria-label="Studio preview">
+        <div class="preview-title">
+          <span>Live Studio Preview</span>
+          <span class="tag">2-Hand X-Ray Tracking</span>
+        </div>
+        <div class="preview-body">
+          <div class="preview-cam">
+            <!-- Crisp vector X-Ray dual-hand wireframe illustration -->
+            <svg viewBox="0 0 200 150" fill="none" aria-hidden="true">
+              <g stroke="rgba(255,255,255,0.85)" stroke-width="2" stroke-linecap="round">
+                <!-- Left hand wireframe -->
+                <path d="M46 118 L52 92 L58 66 L64 48"/>
+                <path d="M52 92 L40 72 L30 56"/>
+                <path d="M52 92 L70 72 L78 52"/>
+                <path d="M58 96 L78 82 L90 66"/>
+                <path d="M54 108 L80 96 L94 84"/>
+                <!-- Right hand wireframe -->
+                <path d="M154 118 L148 92 L142 66 L136 48"/>
+                <path d="M148 92 L160 72 L170 56"/>
+                <path d="M148 92 L130 72 L122 52"/>
+                <path d="M142 96 L122 82 L110 66"/>
+                <path d="M146 108 L120 96 L106 84"/>
+              </g>
+              <g fill="#ffffff">
+                <circle cx="46" cy="118" r="3"/><circle cx="52" cy="92" r="3"/><circle cx="58" cy="66" r="2.6"/><circle cx="64" cy="48" r="2.6"/>
+                <circle cx="40" cy="72" r="2.6"/><circle cx="30" cy="56" r="2.6"/><circle cx="70" cy="72" r="2.6"/><circle cx="78" cy="52" r="2.6"/>
+                <circle cx="78" cy="82" r="2.6"/><circle cx="90" cy="66" r="2.6"/><circle cx="80" cy="96" r="2.6"/><circle cx="94" cy="84" r="2.6"/>
+                <circle cx="154" cy="118" r="3"/><circle cx="148" cy="92" r="3"/><circle cx="142" cy="66" r="2.6"/><circle cx="136" cy="48" r="2.6"/>
+                <circle cx="160" cy="72" r="2.6"/><circle cx="170" cy="56" r="2.6"/><circle cx="130" cy="72" r="2.6"/><circle cx="122" cy="52" r="2.6"/>
+                <circle cx="122" cy="82" r="2.6"/><circle cx="110" cy="66" r="2.6"/><circle cx="120" cy="96" r="2.6"/><circle cx="106" cy="84" r="2.6"/>
+              </g>
+              <rect x="20" y="34" width="160" height="96" rx="10" stroke="rgba(34,197,94,0.45)" stroke-width="1.5" stroke-dasharray="5 5"/>
+            </svg>
+            <span class="preview-cam-label"><i></i>X-Ray Skeleton Active</span>
+          </div>
+
+          <div class="preview-right">
+            <div class="preview-sign">
+              <img src="/static/illustrations/A.webp" alt="ISL Letter A">
+              <strong>A</strong>
+              <span>ISL Letter A</span>
+            </div>
+            <div class="preview-match">
+              <div class="preview-match-text">
+                <strong>✓ Sign Matched!</strong>
+                <span>Hold briefly to continue</span>
+              </div>
+              <span class="ring" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Column Clean Cards -->
+    <section class="info-grid" aria-label="Details">
+      <article class="info-card">
+        <h2>How it works</h2>
+        <ol class="step-list">
+          <li><span class="step-num">1</span><div><strong>Enable Laptop Camera</strong><span>On-device tracking, completely private.</span></div></li>
+          <li><span class="step-num">2</span><div><strong>Copy the Hand Sign</strong><span>Mirror the ISL illustration shown on screen.</span></div></li>
+          <li><span class="step-num">3</span><div><strong>Instant Feedback</strong><span>The panel and sign tile turn green when verified.</span></div></li>
+          <li><span class="step-num">4</span><div><strong>Challenge &amp; Fingerspell</strong><span>Test your memory without pictures or spell any word.</span></div></li>
+        </ol>
+      </article>
+
+      <article class="info-card" id="about">
+        <h2>About ZynSign</h2>
+        <p>ZynSign is created by <strong>Avinash Reddy</strong> as a free, accessible way to practice Indian Sign Language (ISL) right from your laptop webcam — no accounts, no downloads, and no video ever leaves your browser.</p>
+        <p>Powered by a custom 2-hand neural model trained on real ISL dataset images (A–Z and 1–9), it works as an everyday practice companion alongside Deaf educators. The alphabet is just the first step into a rich, expressive language.</p>
+      </article>
+
+      <article class="info-card" id="resources">
+        <h2>Community &amp; Resources</h2>
+        <div class="res-group">
+          <h3>Learn from Deaf Teachers</h3>
+          <a href="http://www.islrtc.nic.in" target="_blank" rel="noopener">ISLRTC — Indian Sign Language Research &amp; Training Centre →</a>
+          <p>Official government ISL dictionary, learning resources, and courses.</p>
+        </div>
+        <div class="res-group">
+          <h3>Give Back</h3>
+          <a href="https://nadindia.org" target="_blank" rel="noopener">National Association of the Deaf (India) →</a>
+          <a href="https://aifdeaf.org" target="_blank" rel="noopener">All India Federation of the Deaf (AIFD) →</a>
+        </div>
+      </article>
+    </section>
+
+    <footer class="home-footer">
+      <span><strong>© 2026 ZynSign</strong> · Created by Avinash Reddy. All rights reserved.</span>
+      <span>Hand tracking by Google MediaPipe · Reference interaction engine licensed under <a href="/static/ASL-LICENSE.txt" target="_blank" rel="noopener">MIT</a></span>
+    </footer>
   </main>
 
   <!-- Before you start dialog -->
@@ -653,15 +1001,15 @@
     </div>
   </div>
 
-  <!-- Interactive Stage: Cards / Quiz / Spell a word -->
-  <div id="stage" aria-label="ISL Practice Stage">
+  <!-- Interactive Studio Stage -->
+  <div id="stage" aria-label="ZynSign Practice Studio">
     <div class="stage-inner">
       <div class="stage-grid">
         <section id="card" aria-live="polite">
           <div class="card-top">
-            <span id="where">Card 1 of 36</span>
+            <span id="where">Sign 1 of 36</span>
             <span class="card-acts">
-              <button id="restart" type="button">Start over</button>
+              <button id="restart" type="button">Reset Progress</button>
               <button id="close" type="button">Close</button>
             </span>
           </div>
@@ -697,7 +1045,7 @@
           <h2>Letters (A–Z)</h2>
           <div class="boxes-legend">
             <span class="legend-item"><span class="legend-swatch active"></span>Current</span>
-            <span class="legend-item"><span class="legend-swatch done"></span>Correct (<b id="doneCount">0</b>/36)</span>
+            <span class="legend-item"><span class="legend-swatch done"></span>Matched (<b id="doneCount">0</b>/36)</span>
           </div>
         </div>
         <div class="boxes-grid" id="letterBoxes"></div>
@@ -714,7 +1062,7 @@
 import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 import { AlphabetModel, LETTERS } from "/static/asl-app/model.js";
 
-// English descriptions & tips for Indian Sign Language (ISL) illustrations
+// English descriptions for Indian Sign Language (ISL) illustrations
 const TIPS = {
   A: "Touch both thumb tips together above closed fists to form the letter A.",
   B: "Curve both hands inward so fingertips and thumbs meet to form two loops.",
@@ -766,6 +1114,19 @@ const $ = (id) => document.getElementById(id);
 const stage = $("stage"), card = $("card"), statusEl = $("status"), video = $("cam"), out = $("out"), camBox = $("camBox");
 const ctx = out.getContext("2d"), pic = $("pic");
 
+// ---------- theme toggle ----------
+const THEME_KEY = "zynsign-theme";
+try {
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  if (savedTheme === "dark") document.documentElement.dataset.theme = "dark";
+} catch {}
+$("themeToggle").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "" : "dark";
+  if (next) document.documentElement.dataset.theme = next;
+  else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem(THEME_KEY, next || "light"); } catch {}
+};
+
 // ---------- models & preloading ----------
 const alphabet = new AlphabetModel(), numbers = new AlphabetModel();
 let islModel = null;
@@ -773,7 +1134,7 @@ let islModel = null;
 function islFeatures(marks, flipX = false) {
   const copy = marks.slice(0, 2).map((h) => flipX ? h.map((p) => ({ x: 1 - p.x, y: p.y })) : h);
   copy.sort((a, b) => a[0].x - b[0].x);
-  const out = new Float32Array(84);
+  const res = new Float32Array(84);
   let off = 0;
   for (const h of copy) {
     const wx = h[0].x, wy = h[0].y;
@@ -785,11 +1146,11 @@ function islFeatures(marks, flipX = false) {
     }
     if (!scale) scale = 1;
     for (let i = 0; i < h.length; i++) {
-      out[off++] = (h[i].x - wx) / scale;
-      out[off++] = (h[i].y - wy) / scale;
+      res[off++] = (h[i].x - wx) / scale;
+      res[off++] = (h[i].y - wy) / scale;
     }
   }
-  return out;
+  return res;
 }
 function islForward(vec) {
   let a = vec;
@@ -903,7 +1264,7 @@ async function setupTracking() {
   catch { landmarker = await HandLandmarker.createFromOptions(files, options("CPU")); }
 }
 
-// ---------- game state: learn / quiz / spellPick / spell / done ----------
+// ---------- studio state: learn / quiz / spellPick / spell / done ----------
 const SAVE_KEY = "zynsign-isl-v1";
 const learned = new Set((() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "[]"); } catch { return []; } })());
 const saveLearned = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify([...learned])); } catch {} };
@@ -969,11 +1330,11 @@ function render() {
   card.classList.toggle("right", !!game.rightAt || (game.mode === "learn" && learned.has(letter)));
 
   if (game.mode === "spellPick") {
-    $("where").textContent = "Spell a word";
+    $("where").textContent = "Fingerspell";
     $("letterText").textContent = "Spell";
     $("kindTag").style.display = "none";
     $("picWrap").classList.add("none");
-    $("tip").textContent = "Pick a word to try, or type your own. Sign it one letter at a time and each letter turns green.";
+    $("tip").textContent = "Pick a word to practice, or type your own. Sign it one letter at a time and each letter turns green.";
     $("state").textContent = "";
     for (const w of SPELL_WORDS) buttons.append(button(w, () => startSpell(w)));
     const own = document.createElement("form");
@@ -986,11 +1347,11 @@ function render() {
       else $("ownWord").focus();
     };
     buttons.append(own);
-    buttons.append(button("Back to the cards", () => go(0)));
+    buttons.append(button("Back to Signs", () => go(0)));
   } else if (game.mode === "spell") {
     const { word, at } = game.spell;
     const done = at >= word.length;
-    $("where").textContent = done ? "Spell a word" : `Spell a word · letter ${at + 1} of ${word.length}`;
+    $("where").textContent = done ? "Fingerspell" : `Fingerspell · letter ${at + 1} of ${word.length}`;
     $("letterText").innerHTML = [...word].map((l, i) => `<span class="sl ${i < at || (i === at && game.rightAt) ? "done" : i === at ? "now" : ""}">${l}</span>`).join("");
     $("kindTag").style.display = "none";
     if (done || !game.isHint) {
@@ -999,9 +1360,9 @@ function render() {
     }
     if (done) $("picWrap").classList.add("none");
     $("tip").textContent = done ? "" : (TIPS[letter] || "");
-    $("state").textContent = done ? `Great job! You spelled ${word}.` : game.rightAt ? "Got it!" : `Sign ${letter}.`;
+    $("state").textContent = done ? `Well done! You spelled ${word}.` : game.rightAt ? "Matched!" : `Sign ${letter}.`;
     if (done) {
-      buttons.append(button("Try another word", spellPick, true), button("Back to the cards", () => go(0)));
+      buttons.append(button("Try another word", spellPick, true), button("Back to Signs", () => go(0)));
     } else {
       buttons.append(
         button(game.isHint ? "Hide hint" : "Hint", () => { game.isHint = !game.isHint; render(); }),
@@ -1010,7 +1371,7 @@ function render() {
       );
     }
   } else if (game.mode === "quiz") {
-    $("where").textContent = `Quiz ${game.quizAt + 1} of ${game.quiz.length}`;
+    $("where").textContent = `Challenge ${game.quizAt + 1} of ${game.quiz.length}`;
     $("letterText").textContent = letter;
     $("kindTag").textContent = isNumber(letter) ? "Number" : "Letter";
     if (!game.isHint) {
@@ -1018,37 +1379,37 @@ function render() {
       $("tip").classList.add("hidden");
     }
     $("tip").textContent = TIPS[letter] || "";
-    $("state").textContent = game.rightAt ? "You got it!" : "Sign it.";
+    $("state").textContent = game.rightAt ? "Sign matched!" : "Sign it.";
     buttons.append(
       button(game.isHint ? "Hide hint" : "Hint", () => { game.isHint = !game.isHint; if (game.isHint) game.hinted.add(letter); render(); }),
       button("Skip", () => { game.skipped.add(letter); nextQuiz(); })
     );
   } else if (game.mode === "done") {
     const clean = game.quiz.length - game.hinted.size - game.skipped.size;
-    $("where").textContent = "Quiz done";
+    $("where").textContent = "Challenge Complete";
     $("letterText").textContent = `${clean}/${game.quiz.length}`;
     $("kindTag").style.display = "none";
     $("picWrap").classList.add("none");
     const work = [...new Set([...game.hinted, ...game.skipped])].sort();
     $("tip").textContent = `${clean} without a hint${game.hinted.size ? `, ${game.hinted.size} with a hint` : ""}${game.skipped.size ? `, ${game.skipped.size} skipped` : ""}.${work.length ? ` Work on: ${work.join(" ")}` : " Every sign, no help!"}`;
     $("state").textContent = "";
-    buttons.append(button("Spell FAMILY", () => startSpell("FAMILY"), true), button("Quiz again", startQuiz), button("Back to the cards", () => go(0)));
+    buttons.append(button("Spell FAMILY", () => startSpell("FAMILY"), true), button("Try Again", startQuiz), button("Back to Signs", () => go(0)));
   } else {
-    $("where").textContent = `Card ${game.index + 1} of ${DECK.length}`;
+    $("where").textContent = `Sign ${game.index + 1} of ${DECK.length}`;
     $("letterText").textContent = letter;
     $("kindTag").textContent = isNumber(letter) ? "Number" : "Letter";
     $("tip").textContent = TIPS[letter] || "";
     $("state").textContent = game.rightAt
-      ? "Correct! Moving on..."
+      ? "Sign matched! Moving on..."
       : learned.has(letter)
         ? "Completed. Hold the sign again or press Next."
         : letter === "10"
           ? "Make a thumbs up and shake it side to side."
-          : "Show this ISL sign to the camera and hold it briefly.";
+          : "Mirror this ISL sign and hold it briefly.";
     buttons.classList.add("two");
     buttons.append(
       button("Prev", () => go(game.index - 1), false, game.index === 0),
-      button(game.index === LAST ? "Start Quiz" : "Next", () => (game.index === LAST ? startQuiz() : go(game.index + 1)), true)
+      button(game.index === LAST ? "Start Challenge" : "Next", () => (game.index === LAST ? startQuiz() : go(game.index + 1)), true)
     );
   }
 
@@ -1108,7 +1469,6 @@ function gotIt(now) {
 // ---------- reading the hands (balanced accuracy: prevent false positives) ----------
 const read = { hand: null, hands: [], history: [], shown: null, hold: null, trail: [], firstSeen: 0 };
 const HOLD_MS = 550, SETTLE_MS = 380;
-// ISL letters that are strongly two-handed in the training dataset (>=72% two-hand samples)
 const TWO_HAND_REQUIRED = new Set(["A", "D", "E", "F", "G", "K", "M", "N", "P", "T", "X"]);
 
 function pickHands(result) {
@@ -1166,7 +1526,6 @@ function updateRead(result, now) {
   const goal = target();
   const handCount = result.landmarks?.length || 0;
 
-  // Guard: strictly two-handed ISL letters must have both hands visible (prevents false greens)
   if (TWO_HAND_REQUIRED.has(goal) && handCount < 2) {
     read.history = [];
     read.shown = null;
@@ -1181,7 +1540,6 @@ function updateRead(result, now) {
     const pred = islPredict(result.landmarks);
     if (pred) {
       liveConf = pred.conf;
-      // Find runner-up probability so ambiguous/in-between poses never falsely pass
       let secondConf = 0;
       for (let i = 0; i < pred.probs.length; i++) {
         if (islModel.labels[i] !== pred.label && pred.probs[i] > secondConf) secondConf = pred.probs[i];
@@ -1431,6 +1789,10 @@ function closeStage() {
 $("start").onclick = () => launch("learn");
 $("startQuiz").onclick = () => launch("quiz");
 $("startSpell").onclick = () => launch("spell");
+$("navStart").onclick = () => launch("learn");
+$("navLearn").onclick = () => launch("learn");
+$("navChallenge").onclick = () => launch("quiz");
+$("navSpell").onclick = () => launch("spell");
 $("setupCancel").onclick = () => $("setup").classList.remove("on");
 $("close").onclick = closeStage;
 $("retryCam").onclick = startCamera;
