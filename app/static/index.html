@@ -39,6 +39,7 @@ small{letter-spacing:2px;font-weight:700}.muted{color:#94A3B8}
 <canvas id="canvas" width="640" height="480"></canvas>
 <p class="muted" id="status">Start the camera and show both hands clearly.</p>
 <div class="row"><button class="btn" id="start">Start camera</button>
+<button class="btn btn2" id="capture">📸 Capture sign</button>
 <button class="btn btn2" id="demo">Demo sign</button></div></section>
 <div style="display:grid;gap:18px">
 <section class="card out"><small style="color:#6D28D9">LIVE TRANSLATION</small>
@@ -79,7 +80,12 @@ small{letter-spacing:2px;font-weight:700}.muted{color:#94A3B8}
 </div>
 <script>
 const $=id=>document.getElementById(id);
-let words=[],last="",stable=0;
+let words=[],last="",stable=0,votes=[];
+function smooth(w){
+  votes.push(w);if(votes.length>15)votes.shift();
+  const counts={};votes.forEach(v=>counts[v]=(counts[v]||0)+1);
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];
+}
 function addWord(w,conf){
   $("conf").textContent=Math.round(conf*100)+"% match · "+w;
   if(w===last){stable++}else{last=w;stable=1}
@@ -155,18 +161,23 @@ $("start").onclick=async()=>{
   hands.onResults(r=>{
     if(r.multiHandLandmarks&&r.multiHandLandmarks.length){
       const lm=r.multiHandLandmarks[0];
-      ctx.drawImage(r.image,0,0,640,480);
+      ctx.save();ctx.scale(-1,1);ctx.drawImage(r.image,-640,0,640,480);ctx.restore();
       ctx.strokeStyle="#F59E0B";ctx.lineWidth=4;ctx.setLineDash([14,10]);
       ctx.strokeRect(120,40,400,400);ctx.setLineDash([]);
       ctx.fillStyle="#FDE68A";ctx.font="bold 18px Space Grotesk";
       ctx.fillText("Keep both hands inside the box",150,30);
       r.multiHandLandmarks.forEach(h=>draw(h,true));
-      const [w,c]=classify(lm);addWord(w,c);
+      const [raw,c]=classify(lm);const w=smooth(raw);addWord(w,c);
       $("status").textContent="Capturing… hold steady "+Math.min(100,Math.round(stable/12*100))+"%";
     }else{$("status").textContent="No hand seen — show your hands to the camera."}
   });
   const cam=new Camera($("video"),{onFrame:async()=>{await hands.send({image:$("video")})},width:640,height:480});
   await cam.start();$("status").textContent="Camera live · start signing.";
+};
+$("capture").onclick=()=>{
+  const a=document.createElement("a");
+  a.download="zynsign-capture.png";a.href=$("canvas").toDataURL("image/png");a.click();
+  $("status").textContent="Captured. Hold the sign steady for the letter.";
 };
 $("demo").onclick=()=>{words=["Hello","thank","you"];last="";stable=0;
   $("sentence").textContent="Hello thank you";$("conf").textContent="92% match · Demo";
