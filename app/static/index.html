@@ -1,0 +1,138 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZynSign — Hands speak. We translate.</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Instrument+Serif:ital@1&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Space Grotesk',sans-serif;color:#fff;background:linear-gradient(150deg,#17112B,#241447 55%,#0B2B3A);min-height:100vh}
+.wrap{max-width:1180px;margin:auto;padding:26px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-family:Unbounded;font-size:26px}.live{background:linear-gradient(180deg,#FFD166,#F59E0B);color:#3B2400;padding:9px 18px;border-radius:99px;font-weight:700;box-shadow:0 4px 0 #92400E,inset 0 1px 0 #fff}
+h1{font-family:Unbounded;font-size:clamp(34px,6vw,64px);line-height:1.12;margin:30px 0 0}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-size:clamp(38px,6vw,68px);color:#C4B5FD}
+.sub{color:#CBD5E1;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:24px}
+.card{border-radius:28px;padding:22px;box-shadow:inset 0 1px 0 #ffffff2a,0 16px 32px #0007}
+.cam{background:linear-gradient(180deg,#241B45,#17112B);border:1px solid #ffffff22}
+video{width:100%;border-radius:20px;background:#0B0718;aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1)}
+canvas{width:100%;border-radius:20px;background:#0B0718;aspect-ratio:4/3}
+.btn{border:0;border-radius:16px;padding:15px 18px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;color:#fff;background:linear-gradient(180deg,#8B5CF6,#6D28D9);box-shadow:0 5px 0 #3B1470,inset 0 1px 0 #ffffff66}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #3B1470}
+.btn2{background:linear-gradient(180deg,#fff,#CBD5E1);color:#111827;box-shadow:0 5px 0 #64748B,inset 0 1px 0 #fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}.row .btn{flex:1}
+.out{background:linear-gradient(180deg,#fff,#E7E5FF);color:#111827}
+.big{font-family:Unbounded;font-size:26px;line-height:1.35;margin:12px 0;min-height:70px}
+.pill{background:#D1FAE5;color:#065F46;padding:6px 14px;border-radius:99px;font-weight:700;font-size:13px}
+.meet{background:linear-gradient(140deg,#DB2777,#6D28D9)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:18px;text-align:center}
+.tile{background:#ffffff14;border:1px solid #ffffff22;border-radius:22px;padding:18px;box-shadow:inset 0 1px 0 #ffffff2a}
+.nav{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;background:#0B0718;border:1px solid #ffffff22;border-radius:99px;padding:15px;margin-top:22px;box-shadow:inset 0 2px 8px #000}
+small{letter-spacing:2px;font-weight:700}.muted{color:#94A3B8}
+</style></head><body><div class="wrap">
+<div class="top"><div class="logo">🤟 ZynSign</div><div class="live">● LIVE SESSION</div></div>
+<h1>HANDS SPEAK.</h1><div class="serif">we translate.</div>
+<p class="sub">Camera mundu sign cheyyi — text + voice vastundi. Meeting captions, AI summary kuda.</p>
+<div class="grid">
+<section class="card cam"><small style="color:#7DD3FC">CAMERA · AI TRACKING</small>
+<video id="video" playsinline style="display:none"></video>
+<canvas id="canvas" width="640" height="480"></canvas>
+<p class="muted" id="status">Camera start cheyyi, cheyyi clear ga chupinchu.</p>
+<div class="row"><button class="btn" id="start">Start camera</button>
+<button class="btn btn2" id="demo">Demo sign</button></div></section>
+<div style="display:grid;gap:18px">
+<section class="card out"><small style="color:#6D28D9">LIVE TRANSLATION</small>
+<div class="big" id="sentence">—</div>
+<span class="pill" id="conf">Waiting…</span>
+<div class="row"><button class="btn" id="speak">▶ Speak aloud</button>
+<button class="btn btn2" id="clear">Clear</button></div></section>
+<section class="card meet"><small style="color:#FBCFE8">AI MEETING SUMMARY</small>
+<div class="serif" style="font-size:30px;color:#fff" id="summary">Session start avvali</div>
+<p style="color:#FDE68A">Captions · Transcript · Share link</p>
+<button class="btn btn2" id="copy">Copy transcript</button></section>
+</div></div>
+<div class="tiles">
+<div class="tile">🔤<br><b>A–Z</b><br><span class="muted">Alphabet</span></div>
+<div class="tile">💬<br><b>Daily</b><br><span class="muted">Hello · Thanks · Water</span></div>
+<div class="tile">🎙️<br><b>Voice</b><br><span class="muted">Speak aloud</span></div>
+<div class="tile">📝<br><b>Notes</b><br><span class="muted">AI summary</span></div></div>
+<nav class="nav"><span>🏠 Home</span><span style="color:#C4B5FD"><b>📷 Translate</b></span><span>🤝 Meeting</span><span>📚 Learn</span><span>👤 Profile</span></nav>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let words=[],last="",stable=0;
+function addWord(w,conf){
+  $("conf").textContent=Math.round(conf*100)+"% match · "+w;
+  if(w===last){stable++}else{last=w;stable=1}
+  if(stable===12 && words[words.length-1]!==w){
+    words.push(w);$("sentence").textContent=words.join(" ");
+    $("summary").textContent=words.length+" signs · transcript ready";
+  }
+}
+// Finger state: tip above pip = extended (simple, honest v1 classifier)
+function fingers(lm){
+  const ext=(tip,pip)=>lm[tip].y<lm[pip].y;
+  return [lm[4].x<lm[3].x,ext(8,6),ext(12,10),ext(16,14),ext(20,18)];
+}
+let MODEL=null;
+fetch("/static/model.json").then(r=>r.json()).then(m=>{MODEL=m;
+  document.getElementById("status").textContent="Real ISL model loaded · "+m.labels.length+" signs · "+m.samples.toLocaleString()+" images";});
+function classifyImage(){
+  if(!MODEL||!MODEL.size)return null;
+  const v=document.getElementById("video");
+  const c=document.createElement("canvas");c.width=32;c.height=32;
+  const x=c.getContext("2d");
+  const side=Math.min(v.videoWidth,v.videoHeight);
+  x.drawImage(v,(v.videoWidth-side)/2,(v.videoHeight-side)/2,side,side,0,0,32,32);
+  const d=x.getImageData(0,0,32,32).data,feat=[];
+  for(let i=0;i<d.length;i+=4)feat.push((0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])/255);
+  let best=null,bd=1e18;
+  for(const label of MODEL.labels){
+    const cen=MODEL.centroids[label];let dist=0;
+    for(let i=0;i<1024;i++){const diff=feat[i]-cen[i];dist+=diff*diff}
+    if(dist<bd){bd=dist;best=label}
+  }
+  return [best,Math.max(.5,1-bd/60)];
+}
+function classify(lm){
+  const m=classifyImage();if(m)return m;
+  const f=fingers(lm),n=f.filter(Boolean).length;
+  if(f[1]&&f[4]&&!f[2]&&!f[3])return["I love you",.9];
+  if(n===5)return["Hello",.88];
+  if(n===0)return["Yes",.8];
+  if(f[1]&&f[2]&&!f[3]&&!f[4])return["Peace",.85];
+  if(f[1]&&!f[2]&&!f[3]&&!f[4])return["One",.82];
+  if(f[0]&&!f[1]&&!f[2]&&!f[3]&&!f[4])return["Good",.8];
+  return["Sign "+n+" fingers",.6];
+}
+const ctx=$("canvas").getContext("2d");
+function draw(lm){
+  ctx.fillStyle="#0B0718";ctx.fillRect(0,0,640,480);
+  ctx.strokeStyle="#38BDF8";ctx.lineWidth=3;
+  const edges=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[0,9],[9,10],[10,11],[11,12],[0,13],[13,14],[14,15],[15,16],[0,17],[17,18],[18,19],[19,20],[5,9],[9,13],[13,17]];
+  edges.forEach(e=>{ctx.beginPath();ctx.moveTo((1-lm[e[0]].x)*640,lm[e[0]].y*480);ctx.lineTo((1-lm[e[1]].x)*640,lm[e[1]].y*480);ctx.stroke()});
+  lm.forEach(p=>{ctx.fillStyle="#34D399";ctx.beginPath();ctx.arc((1-p.x)*640,p.y*480,6,0,7);ctx.fill()});
+}
+$("start").onclick=async()=>{
+  $("status").textContent="Camera loading… permission ivvu.";
+  const hands=new Hands({locateFile:f=>"https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+f});
+  hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.6});
+  hands.onResults(r=>{
+    if(r.multiHandLandmarks&&r.multiHandLandmarks[0]){
+      const lm=r.multiHandLandmarks[0];draw(lm);
+      const [w,c]=classify(lm);addWord(w,c);
+      $("status").textContent="Hand detected · sign stable ga unchu.";
+    }else{$("status").textContent="Cheyyi kanipinchadam ledu — camera mundu petti."}
+  });
+  const cam=new Camera($("video"),{onFrame:async()=>{await hands.send({image:$("video")})},width:640,height:480});
+  await cam.start();$("status").textContent="Camera live · sign cheyyi.";
+};
+$("demo").onclick=()=>{words=["Hello","thank","you"];last="";stable=0;
+  $("sentence").textContent="Hello thank you";$("conf").textContent="92% match · Demo";
+  $("summary").textContent="3 signs · transcript ready";};
+$("speak").onclick=()=>{const t=$("sentence").textContent;
+  if(t&&t!=="—")speechSynthesis.speak(new SpeechSynthesisUtterance(t))};
+$("clear").onclick=()=>{words=[];last="";stable=0;$("sentence").textContent="—";
+  $("conf").textContent="Waiting…";$("summary").textContent="Session start avvali"};
+$("copy").onclick=()=>navigator.clipboard.writeText($("sentence").textContent);
+</script></body></html>
