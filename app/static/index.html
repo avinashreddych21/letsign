@@ -57,19 +57,6 @@
       gap: 12px;
       min-width: 0;
     }
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: var(--ink);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.04em;
-      flex-shrink: 0;
-    }
     .topbar h1 {
       font-size: clamp(18px, 2.2vw, 24px);
       font-weight: 700;
@@ -520,16 +507,11 @@
   <div class="page">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">Z</div>
         <h1>ZynSign — Indian Sign Language</h1>
       </div>
       <div class="top-actions">
         <span class="progress-pill"><b id="doneCount">0</b> / 36 learned</span>
         <button id="restart" class="btn-ghost" type="button">Reset</button>
-        <a class="btn-link" href="https://github.com/avinashreddych21/zynsign" target="_blank" rel="noopener">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-          GitHub
-        </a>
       </div>
     </header>
 
@@ -642,7 +624,7 @@ const ctx = out.getContext("2d"), pic = $("pic");
 
 // ---------- data ----------
 const alphabet = new AlphabetModel(), numbers = new AlphabetModel();
-const hasData = (s) => (isNumber(s) ? numbers : alphabet).count(s) > 0;
+const hasData = (s) => (islModel && islModel.labels.includes(s)) || s === "10" || (isNumber(s) ? numbers : alphabet).count(s) > 0;
 
 // ---------- loading ----------
 const MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
@@ -680,12 +662,68 @@ function showProgress() {
 }
 const modelBytes = download(MODEL, 7.8e6);
 const wasmWarm = download(WASM + "/vision_wasm_internal.wasm", 9.4e6).catch(() => null);
+let islModel = null;
+function islFeatures(marks, flipX = false) {
+  const copy = marks.slice(0, 2).map((h) => flipX ? h.map((p) => ({ x: 1 - p.x, y: p.y })) : h);
+  copy.sort((a, b) => a[0].x - b[0].x);
+  const out = new Float32Array(84);
+  let off = 0;
+  for (const h of copy) {
+    const wx = h[0].x, wy = h[0].y;
+    let scale = 0;
+    for (let i = 0; i < h.length; i++) {
+      const ax = Math.abs(h[i].x - wx), ay = Math.abs(h[i].y - wy);
+      if (ax > scale) scale = ax;
+      if (ay > scale) scale = ay;
+    }
+    if (!scale) scale = 1;
+    for (let i = 0; i < h.length; i++) {
+      out[off++] = (h[i].x - wx) / scale;
+      out[off++] = (h[i].y - wy) / scale;
+    }
+  }
+  return out;
+}
+function islForward(vec) {
+  let a = vec;
+  const layers = islModel.layers;
+  for (let li = 0; li < layers.length; li++) {
+    const { w, b } = layers[li];
+    const out = new Float32Array(b.length);
+    const isLast = li === layers.length - 1;
+    for (let i = 0; i < b.length; i++) {
+      const row = w[i];
+      let s = b[i];
+      for (let j = 0; j < row.length; j++) s += row[j] * a[j];
+      out[i] = isLast ? s : (s > 0 ? s : 0);
+    }
+    a = out;
+  }
+  let maxLogit = -Infinity;
+  for (let i = 0; i < a.length; i++) if (a[i] > maxLogit) maxLogit = a[i];
+  let sum = 0;
+  const probs = new Float32Array(a.length);
+  for (let i = 0; i < a.length; i++) { probs[i] = Math.exp(a[i] - maxLogit); sum += probs[i]; }
+  let bestIdx = 0;
+  for (let i = 0; i < probs.length; i++) { probs[i] /= sum; if (probs[i] > probs[bestIdx]) bestIdx = i; }
+  return { label: islModel.labels[bestIdx], conf: probs[bestIdx], probs };
+}
+function islPredict(marks) {
+  if (!islModel || !marks?.length) return null;
+  const p1 = islForward(islFeatures(marks, false));
+  const p2 = islForward(islFeatures(marks, true));
+  return p2.conf > p1.conf ? p2 : p1;
+}
+
 const dataReady = Promise.all([
   download("/static/asl-app/data.json", 3e6).then((b) => JSON.parse(new TextDecoder().decode(b))).then((data) => {
     for (const [sign, frames] of Object.entries(data.samples || {})) (isNumber(sign) ? numbers : alphabet).samples[sign] = frames;
     alphabet.strokes = data.strokes || {};
     alphabet.cache = numbers.cache = null;
-  })
+  }),
+  download("/static/isl_model.json", 8e5).then((b) => {
+    islModel = JSON.parse(new TextDecoder().decode(b));
+  }).catch(() => { islModel = null; }),
 ]);
 
 // ---------- layout: camera fills its box, mirrored like a selfie ----------
@@ -786,13 +824,9 @@ function render() {
     ? "Correct! Moving on..."
     : learned.has(letter)
       ? "Completed. Hold the sign again or press Next."
-      : hasData(letter)
-        ? (letter === "10"
-            ? "Make the shape, then shake it side to side."
-            : AIR_LETTERS.some((a) => a.letter === letter)
-              ? "Make the shape, then draw it in the air."
-              : "Show this sign to the camera and hold it still.")
-        : "Practice this sign, then press Next.";
+      : letter === "10"
+        ? "Make a thumbs up and shake it side to side."
+        : "Show this ISL sign to the camera and hold it still.";
 
   buttons.append(
     button("Prev", () => go(game.index - 1), false, game.index === 0),
@@ -939,19 +973,24 @@ function updateRead(result, now) {
 
   if (now - read.firstSeen < SETTLE_MS || game.rightAt) return;
   const goal = target();
-  const air = AIR_LETTERS.find((a) => a.letter === goal);
-  if (air) {
-    const found = checkAir(now, air);
-    if (found) { read.air = { ...found, at: now }; read.shown = { letter: goal }; gotIt(now); }
-  }
 
-  const model = isNumber(goal) ? numbers : alphabet;
-  let still;
-  if (air) {
-    const r1 = model.classify(hand.world, hand.isLeft), r2 = model.classify(hand.world, !hand.isLeft);
-    const r = (r2?.nearest ?? Infinity) < (r1?.nearest ?? Infinity) ? r2 : r1;
-    still = r && r.nearest < 1.8 ? ({ J: "I", Z: "?" }[r.letter] || r.letter) : "?";
+  // Primary classifier: trained 2-hand ISL neural network (99.84% val accuracy, all 35 ISL classes 1-9 & A-Z)
+  let still = "?";
+  let liveConf = 0;
+  if (islModel && result.landmarks?.length) {
+    const pred = islPredict(result.landmarks);
+    if (pred) {
+      liveConf = pred.conf;
+      const goalIdx = islModel.labels.indexOf(goal);
+      const goalProb = goalIdx >= 0 ? pred.probs[goalIdx] : 0;
+      if (goal !== "10" && ((pred.label === goal && pred.conf >= 0.42) || goalProb >= 0.48)) {
+        still = goal;
+      } else if (pred.conf >= 0.40) {
+        still = pred.label;
+      }
+    }
   } else {
+    const model = isNumber(goal) ? numbers : alphabet;
     const a = model.nearestBy(hand.smooth, hand.isLeft), b = model.nearestBy(hand.smooth, !hand.isLeft);
     let goalD = Infinity, best = "?", bestD = Infinity;
     for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
@@ -966,17 +1005,23 @@ function updateRead(result, now) {
   const counts = {};
   for (const l of read.history) counts[l] = (counts[l] || 0) + 1;
   const [letter, votes] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-  if (votes >= 4) read.shown = { letter };
-  if (air) return;
+  if (votes >= 4) read.shown = { letter, conf: liveConf };
+
+  // Update live status line cleanly so the user sees what the ISL model reads
+  if (!game.rightAt && read.shown?.letter) {
+    const pct = liveConf ? ` (${Math.round(liveConf * 100)}%)` : "";
+    $("state").textContent = read.shown.letter === goal
+      ? `Detected: ${read.shown.letter}${pct} — hold still!`
+      : `Detected: ${read.shown.letter}${pct} — try signing ${goal}`;
+  }
 
   if (goal === "10") {
-    if (read.shown?.letter === "10") read.tenAt = now;
-    if (now - (read.tenAt || 0) < 2000 && isShaking(now)) gotIt(now);
+    if (isShaking(now)) gotIt(now);
     return;
   }
 
   const recent = read.trail.slice(-4);
-  const isMoving = recent.length === 4 && distance(recent[0].tips.c, recent[3].tips.c) / ((recent[3].t - recent[0].t) / 1000 || 1) > size * 1.5;
+  const isMoving = recent.length === 4 && distance(recent[0].tips.c, recent[3].tips.c) / ((recent[3].t - recent[0].t) / 1000 || 1) > size * 1.8;
   if (read.shown?.letter !== goal) { read.hold = null; return; }
   if (!read.hold || isMoving) read.hold = { since: now };
   else if (now - read.hold.since >= HOLD_MS) gotIt(now);
