@@ -125,13 +125,7 @@ h1{background:linear-gradient(90deg,#0A66C2,#6366F1,#EC4899);-webkit-background-
 <canvas id="canvas" width="640" height="480" style="position:absolute;inset:0;width:100%;height:100%;background:transparent;pointer-events:none"></canvas>
 <canvas id="drawCanvas" width="640" height="480" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair"></canvas>
 </div>
-<button class="btn btn2" id="drawToggle">✏️ Draw on camera</button>
-<button class="btn btn2" id="drawClear">Clear drawing</button>
-<button class="btn btn2" id="airToggle">☝️ Air-write with finger</button>
-<input id="stampText" placeholder="Type letter/word to stamp" style="padding:10px;border-radius:12px">
-<button class="btn btn2" id="stampBtn">Stamp on camera</button>
 <button class="btn" id="fullCam">⛶ Full view camera</button>
-<div id="emojiBar" style="margin-top:8px"></div>
 <p class="muted" id="status">Start the camera and show both hands clearly.</p>
 <div id="acceptBox" style="display:none;margin-top:10px">
 <p>Detected sign: <b id="detectedSign" style="font-size:28px"></b></p>
@@ -323,7 +317,7 @@ $("start").onclick=async()=>{
       ctx.fillStyle="#FDE68A";ctx.font="bold 18px Space Grotesk";
       ctx.fillText("Keep both hands inside the box",150,30);
       r.multiHandLandmarks.forEach(h=>draw(h,true));
-      if(window.airDraw)airDraw(lm);const [raw,c]=classify(lm,r.multiHandLandmarks);const w=smooth(raw);addWord(w,c);
+      const [raw,c]=classify(lm,r.multiHandLandmarks);const w=smooth(raw);addWord(w,c);
       $("status").textContent="Capturing… hold steady "+Math.min(100,Math.round(stable/60*100))+"%";
     }else{$("status").textContent="No hand seen — show your hands to the camera."}
   });
