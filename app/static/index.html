@@ -161,9 +161,12 @@ function classify(lm,hands){
     const feat=landmarkFeat(hands);
     let best=null,bd=1e18;
     for(const label of MODEL.labels){
-      const cen=MODEL.centroids[label];let d=0;
-      for(let i=0;i<84;i++){const diff=feat[i]-cen[i];d+=diff*diff}
-      if(d<bd){bd=d;best=label}
+      const cands=MODEL.prototypes?MODEL.prototypes[label]:[MODEL.centroids[label]];
+      for(const cen of cands){
+        let d=0;
+        for(let i=0;i<84;i++){const diff=feat[i]-cen[i];d+=diff*diff}
+        if(d<bd){bd=d;best=label}
+      }
     }
     return [best,Math.max(.5,1-bd/4)];
   }
