@@ -69,6 +69,12 @@ b,strong,h1,h2{color:#082F49}
 .btn2{color:#075985!important;font-weight:700}
 input,select{color:#082F49!important;background:#fff!important}
 </style>
+
+<style>
+.btn{background:linear-gradient(135deg,#0EA5E9,#EC4899)!important}
+h1{background:linear-gradient(90deg,#075985,#0EA5E9,#EC4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+body{background:linear-gradient(180deg,#FFFFFF,#E8F6FF 50%,#FDF2F8)!important}
+</style>
 </head><body><div class="wrap">
 <div class="top"><div class="logo">🤟 ZynSign</div><div class="live">● LIVE SESSION</div></div>
 <h1>HANDS SPEAK.</h1><div class="serif">we translate.</div>
@@ -85,6 +91,8 @@ input,select{color:#082F49!important;background:#fff!important}
 <button class="btn btn2" id="airToggle">☝️ Air-write with finger</button>
 <input id="stampText" placeholder="Type letter/word to stamp" style="padding:10px;border-radius:12px">
 <button class="btn btn2" id="stampBtn">Stamp on camera</button>
+<button class="btn" id="fullCam">⛶ Full view camera</button>
+<div id="emojiBar" style="margin-top:8px"></div>
 <p class="muted" id="status">Start the camera and show both hands clearly.</p>
 <div id="acceptBox" style="display:none;margin-top:10px">
 <p>Detected sign: <b id="detectedSign" style="font-size:28px"></b></p>
@@ -310,6 +318,17 @@ window.airDraw=lm=>{
   if(lastTip){dctx.beginPath();dctx.moveTo(lastTip[0],lastTip[1]);
     dctx.lineTo(x,y);dctx.stroke();}
   lastTip=[x,y];
+};
+$("fullCam").onclick=()=>{
+  const el=$("drawCanvas").parentElement;
+  if(el.requestFullscreen)el.requestFullscreen();
+};
+const EMOJIS=["😀","❤️","⭐","🔥","👍","🤟","✌️","🎉","🌸","🦋"];
+$("emojiBar").innerHTML=EMOJIS.map(e=>
+ `<button class="btn btn2" style="font-size:22px;padding:6px 10px" onclick="stampEmoji('${e}')">${e}</button>`).join(" ");
+window.stampEmoji=e=>{
+  dctx.font="64px serif";
+  dctx.fillText(e,40+Math.random()*480,100+Math.random()*300);
 };
 $("capture").onclick=()=>{
   const a=document.createElement("a");
