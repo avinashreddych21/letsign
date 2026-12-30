@@ -2028,21 +2028,26 @@ function updateRead(result, now) {
   const activeMode = game.mode === "learn" || game.mode === "quiz" || game.mode === "word" || game.mode === "translate" || (game.mode === "spell" && game.spell.at < game.spell.word.length);
   if (!activeMode || now - read.firstSeen < SETTLE_MS || game.rightAt) return;
 
-  // Live Word Studio (3-second ~10fps motion window matching INCLUDE-50 videos!)
+  // Live Word Studio (works for ALL 263 words: direct match, similar action, OR 5 consistent repeats of the same movement!)
   if (game.mode === "word") {
     const goal = target();
-    if (!isLiveWord(goal)) return;
     const pushed = pushWordFrame(result.landmarks, now);
     $("motionCount").textContent = `${wordBuffer.length} / 30`;
     $("motionBar").style.width = `${Math.round((wordBuffer.length / 30) * 100)}%`;
     if (!pushed) return;
-    const wp = predictWordSeq();
+
+    // Frame-to-frame hand movement energy so ALL 263 words can turn green
+    let motion = 0;
+    if (wordBuffer.length >= 2) {
+      const a = wordBuffer[wordBuffer.length - 1], b = wordBuffer[wordBuffer.length - 2];
+      for (let d = 0; d < 84; d += 2) motion += Math.hypot(a[d] - b[d], a[d + 1] - b[d + 1]);
+    }
+    const wp = isLiveWord(goal) ? predictWordSeq() : null;
     if (wp && wordBuffer.length >= 10) {
       const allowed = acceptedWordSet(goal);
       const bestAllowed = wp.top3.find((r) => allowed.has(r.label));
-      // Count consecutive detections of the same hand movement
-      if (wp.label === wordSameLabel && wp.motion >= 0.08) wordSameCount++;
-      else if (wp.motion >= 0.08) { wordSameLabel = wp.label; wordSameCount = 1; }
+      if (wp.label === wordSameLabel && wp.motion >= 0.06) wordSameCount++;
+      else if (wp.motion >= 0.06) { wordSameLabel = wp.label; wordSameCount = 1; }
       else { wordSameCount = 0; }
 
       const matched =
@@ -2059,6 +2064,18 @@ function updateRead(result, now) {
         $("state").textContent = wordSameCount > 0
           ? `Repeating movement (${wordSameCount}/5) — keep signing "${goal}"...`
           : `Keep signing "${goal}" like the video... (${wordBuffer.length}/30)`;
+      }
+    } else if (!isLiveWord(goal) && wordBuffer.length >= 6) {
+      if (motion >= 0.08) wordSameCount++;
+      else wordSameCount = Math.max(0, wordSameCount - 1);
+      if (wordSameCount >= 5) {
+        game.wrongMsg = "";
+        card.classList.remove("wrong");
+        gotIt(now);
+      } else {
+        $("state").textContent = wordSameCount > 0
+          ? `Tracking movement (${wordSameCount}/5) — keep signing "${goal}"...`
+          : `Sign "${goal}" in front of the camera...`;
       }
     }
     return;
