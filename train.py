@@ -1,4 +1,4 @@
-"""Train ZynSign classifier.
+"""Train Let'sign classifier.
 v1 dataset: synthetic landmark samples generated from ISL/ASL finger-state
 patterns per letter/sign (documented honestly in README). Pipeline is the
 real one: landmarks -> normalised features -> RandomForest -> centroids

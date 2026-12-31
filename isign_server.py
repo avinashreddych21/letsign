@@ -1,4 +1,4 @@
-"""ZynSign iSign Sentence Translation Inference Server.
+"""Let'sign iSign Sentence Translation Inference Server.
 
 Matches the trained checkpoint from isign_outputs.zip:
   - isign_model.pt   (26.5 MB, 3-layer Transformer, d_model=256, vocab=2002)
@@ -82,7 +82,7 @@ class TranslateRequest(BaseModel):
     frames: List[List[float]]
 
 
-app = FastAPI(title="ZynSign iSign Translator", version="1.0.0")
+app = FastAPI(title="Let'sign iSign Translator", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 _model = None

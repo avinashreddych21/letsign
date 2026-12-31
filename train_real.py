@@ -1,4 +1,4 @@
-"""Train ZynSign on real ISL images (Hemg/Indian_sign_language_dataset,
+"""Train Let'sign on real ISL images (Hemg/Indian_sign_language_dataset,
 42,745 images, 35 classes: A-Z + 1-9). Features: 32x32 grayscale.
 Model: RandomForest for measured accuracy; class centroids exported for
 browser inference. Usage: python train_real.py <isl.parquet>

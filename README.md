@@ -1,4 +1,4 @@
-# ZynSign — Sign Language Translator
+# Let'sign — Sign Language Translator
 
 Hands speak. We translate. Real-time sign language to text and voice from any camera.
 
